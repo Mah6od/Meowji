@@ -12,6 +12,6 @@ To connect the model:
 External dependencies: Google Fonts; ONNX Runtime Web 1.20.1 (jsDelivr, loaded only for inference).
 
 ## Layout
-`js/core` entry point, `js/ai` preprocessing and inference, `js/storage` versioned progress (localStorage key `meowji.progress`), `js/gamification` rules, `js/features` progress and journal UI.
+`js/core` entry point and hash router (`.view` blocks in `index.html`), `js/ai` preprocessing and inference, `js/storage` versioned progress (localStorage key `meowji.progress`), `js/gamification` rules, `js/features` progress and journal UI.
 
 Level n starts at 50·n·(n−1) XP. Analysis: 10 XP (5 per day, not in demo mode). Daily missions: 20 XP each. Tests: `node --test tests/progress.test.mjs` and `node tests/parity.mjs`.

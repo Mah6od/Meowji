@@ -5,24 +5,25 @@
 <title>Meowji: every meow has a story</title>
 <meta name="description" content="Record a meow and explore its possible behavioral context, entirely in your browser.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Vazirmatn&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
-<header><a class="brand" href="#top">Meowji</a>
-<nav><a href="#how">How it works</a><a href="#studio">Studio</a><a href="#companion">My progress</a><a href="#journal">Journal</a><a href="#about">About</a></nav></header>
-<main id="top">
+<aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
+<div class="page"><div class="topbar"><a class="brand" href="#dashboard">Meowji</a><span><a href="#achievements" aria-label="Achievements">🏆</a><a href="#settings" aria-label="Profile and settings">⚙️</a></span></div>
+<main><p id="saveNote" class="error" role="status"></p>
+<div class="view" id="dashboard" data-title="Dashboard" tabindex="-1">
 <section class="hero">
-<div><h1>Every meow has a story.</h1>
+<div><h1>Welcome to Meowji</h1>
 <p>Discover what your cat might be trying to tell you with AI-powered vocalization analysis.</p>
-<a class="btn" href="#studio">Translate meow</a> <a class="btn soft" href="#how">How it works</a></div>
+<a class="btn" href="#studio">Analyze a meow</a> </div>
 <img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="485" height="400">
 </section>
-<section id="how"><h2>Three little steps</h2>
-<ol class="steps"><li><b>Record or upload</b>Capture your cat’s voice, or choose an audio file.</li>
-<li><b>Let Meowji listen</b>The sound is analyzed on your device.</li>
-<li><b>Explore the meaning</b>See which context it may fit, as an estimate.</li></ol></section>
-<section id="studio"><h2>Recording studio</h2>
-<p id="modeNote" class="note" hidden>Demo mode: results are fixed samples, not predictions from your audio.</p>
+<section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
+<section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>See what’s on the way.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Coming soon.</p></a></div></section>
+</div>
+<div class="view" id="analyzer" data-title="Meow Analyzer" tabindex="-1">
+<header><h1>Meow Analyzer</h1><p>Possible context for a sound, analyzed on your device.</p></header>
+<section id="studio"><p id="modeNote" class="note" hidden>Demo mode: results are fixed samples, not predictions from your audio.</p>
 <div class="studio">
 <canvas id="wave" width="600" height="120" aria-label="Audio waveform" role="img"></canvas>
 <p id="timer" class="timer">0:00</p>
@@ -39,22 +40,53 @@
 <h3 id="label"></h3><p id="fa" lang="fa" dir="rtl"></p>
 <p class="hint">This is an estimate, not a translation.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
-</section>
-<section id="companion"><h2>Your companion</h2>
-<div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p></div>
-<div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div>
-<div class="card"><h3>Achievements</h3><ul id="badges"></ul></div></section>
-<section id="journal"><h2>Cat journal</h2>
-<form id="journalForm" class="card"><label>Date<input id="entryDate" type="date" required></label><label>What did you notice?<textarea id="entryText" rows="3" maxlength="2000" required></textarea></label><button id="saveEntry" class="btn">Add entry</button></form>
-<div class="card"><ul id="entries"></ul></div>
-<p class="hint">Progress and journal stay in this browser only and don’t sync between devices.</p>
-<p id="saveNote" class="error" role="status"></p><button id="resetProgress" class="btn soft">Reset my progress</button></section>
-<section id="about"><h2>What Meowji can and can’t tell you</h2>
+</section><section id="how"><h2>Three little steps</h2>
+<ol class="steps"><li><b>Record or upload</b>Capture your cat’s voice, or choose an audio file.</li>
+<li><b>Let Meowji listen</b>The sound is analyzed on your device.</li>
+<li><b>Explore the meaning</b>See which context it may fit, as an estimate.</li></ol></section><section id="about"><h2>What Meowji can and can’t tell you</h2>
 <p>Meowji is an experiment in guessing the situation behind a meow: food, brushing or isolation. It uses the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats. It is small and uneven, with about half the clips in the isolation class.</p>
 <p>It cannot read thoughts, translate language, detect pain or illness, or recognize contexts outside those classes. The same sound can mean different things depending on the cat, the place and the moment.</p>
 <p><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p></section>
+</div>
+<div class="view" id="explore" data-title="Explore Cats" tabindex="-1">
+<header><h1>Explore Cats</h1><p>Breeds and pictures are not connected yet.</p></header>
+<section><div class="tiles"><div class="card" id="explore-daily"><h3>🐱 Daily Cat</h3><p>One cat to meet each day.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-breeds"><h3>📚 Breed Explorer</h3><p>Browse and search breeds.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-gallery"><h3>🖼️ Cat Gallery</h3><p>A gallery of cat pictures.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-breed"><h3>🔍 Breed Details</h3><p>Facts about a chosen breed.</p><p class="hint">Coming soon.</p></div></div></section>
+</div>
+<div class="view" id="games" data-title="Games" tabindex="-1">
+<header><h1>Games</h1><p>Three games are planned. None is playable yet.</p></header>
+<section><div class="tiles"><a class="card" href="#trivia"><h3>❓ Cat Trivia</h3><p>Test what you know about cats.</p></a><a class="card" href="#guess-breed"><h3>🐈 Guess the Breed</h3><p>Name the breed in a picture.</p></a><a class="card" href="#guess-meow"><h3>👂 Guess the Meow</h3><p>Compare your guess with the model’s.</p></a></div></section>
+</div>
+<div class="view" id="trivia" data-title="❓ Cat Trivia" data-group="games" tabindex="-1">
+<header><h1>❓ Cat Trivia</h1><p>Test what you know about cats.</p></header>
+<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+</div>
+<div class="view" id="guess-breed" data-title="🐈 Guess the Breed" data-group="games" tabindex="-1">
+<header><h1>🐈 Guess the Breed</h1><p>Name the breed in a picture.</p></header>
+<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+</div>
+<div class="view" id="guess-meow" data-title="👂 Guess the Meow" data-group="games" tabindex="-1">
+<header><h1>👂 Guess the Meow</h1><p>Compare your guess with the model’s.</p></header>
+<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+</div>
+<div class="view" id="journal" data-title="Cat Journal" tabindex="-1">
+<header><h1>Cat Journal</h1><p>Your private notes.</p></header>
+<section><form id="journalForm" class="card"><label>Date<input id="entryDate" type="date" required></label><label>What did you notice?<textarea id="entryText" rows="3" maxlength="2000" required></textarea></label><button id="saveEntry" class="btn">Add entry</button></form>
+<div class="card"><input id="search" type="search" placeholder="Search your entries" aria-label="Search journal"><p id="noMatch" hidden>No entries match your search.</p><ul id="entries"></ul></div>
+<p class="hint">Progress and journal stay in this browser only and don’t sync between devices.</p>
+</section>
+</div>
+<div class="view" id="achievements" data-title="Achievements" tabindex="-1">
+<header><h1>Achievements</h1><p>Rewards for analyses, journal entries and streaks.</p></header>
+<section><div class="card"><h3>Achievements</h3><ul id="badges"></ul></div></section>
+</div>
+<div class="view" id="settings" data-title="Profile & Settings" tabindex="-1">
+<header><h1>Profile & Settings</h1><p>Your progress and data.</p></header>
+<section><div class="card"><h3 id="profile"></h3><p id="profileStats"></p><p class="hint">Companion titles: Beginner, Curious, Explorer, Expert, Master.</p></div>
+<div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. Journal and progress stay in this browser only and don’t sync.</p></div>
+<div class="card"><h3>Your data</h3><p>This erases XP, achievements and journal entries.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
+</div>
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
-<p>Open source thanks: ONNX Runtime Web, Plus Jakarta Sans and Vazirmatn.</p></footer>
-<script type="module" src="js/core/app.js"></script>
+<p>Open source thanks: ONNX Runtime Web, Plus Jakarta Sans and Vazirmatn.</p></footer></div>
+<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/core/router.js"></script>
 </body></html>

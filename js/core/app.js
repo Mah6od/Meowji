@@ -69,6 +69,7 @@ $('record').onclick = async () => {
   try {
     stop = await startRecording({ onStream: meter, onDone: finished });
     $('record').textContent = 'Stop recording';
+    if ($('analyzer').hidden) stop(); // the person left while the permission prompt was open
     const start = Date.now();
     ticker = setInterval(() => {
       const s = Math.floor((Date.now() - start) / 1000);
@@ -118,6 +119,8 @@ $('analyze').onclick = async () => {
     $('analyze').disabled = false;
   }
 };
+// Never keep the microphone or sound running on a screen the person can't see.
+addEventListener('viewchange', e => { if (e.detail !== 'analyzer') { stop?.(); $('player').pause(); } });
 addEventListener('pagehide', () => stop?.());
 $('modeNote').hidden = !isDemo;
 if (location.hostname.endsWith('.github.io')) {
