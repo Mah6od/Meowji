@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "sample_rate": 8000,
+  "duration_s": 3.0,
+  "num_samples": 24000,
+  "resampler": {
+    "type": "hann_windowed_sinc",
+    "zero_crossings": 16,
+    "rolloff": 0.95
+  },
+  "segmentation": "longer: earliest window of num_samples with maximum energy; shorter: zero-pad, left = floor(missing / 2)",
+  "dc_removal": "subtract mean of the segment before padding",
+  "normalization": "divide the segment by its peak absolute value",
+  "silence_peak_threshold": 0.0001,
+  "n_fft": 512,
+  "hop_length": 128,
+  "window": "periodic_hann",
+  "center_padding": false,
+  "spectrum": "power",
+  "n_mels": 64,
+  "fmin": 50.0,
+  "fmax": 4000.0,
+  "mel_scale": "htk",
+  "mel_filter_norm": null,
+  "log": "10*log10(max(mel_power, 1e-10))",
+  "amin": 1e-10,
+  "top_db": 80.0,
+  "scaling": "(max(db - max_db, -top_db) + top_db) / top_db",
+  "input_shape": [
+    1,
+    64,
+    184,
+    1
+  ],
+  "input_layout": "batch, mel (low to high), time, channel",
+  "dtype": "float32"
+}

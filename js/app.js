@@ -1,0 +1,126 @@
+import { startRecording } from './recorder.js';
+import { validateFile, decode } from './audioProcessor.js';
+import { predict, isDemo } from './predictor.js';
+import { interpret } from './translator.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('wave'), pen = canvas.getContext('2d');
+let audio, stop, ticker, frame, live, version = 0;
+
+function draw(samples) {
+  const step = samples.length / 100;
+  pen.clearRect(0, 0, canvas.width, canvas.height);
+  pen.fillStyle = '#376a9d';
+  for (let i = 0; i < 100; i++) {
+    let peak = 0;
+    for (let j = Math.floor(i * step); j < (i + 1) * step; j++) peak = Math.max(peak, Math.abs(samples[j] || 0));
+    const h = Math.max(3, peak * canvas.height);
+    pen.fillRect(i * 6, (canvas.height - h) / 2, 3, h);
+  }
+}
+function clear() {
+  version++;
+  audio = null;
+  $('player').pause();
+  URL.revokeObjectURL($('player').src);
+  $('player').removeAttribute('src');
+  for (const id of ['playback', 'result', 'status']) $(id).hidden = true;
+  $('error').textContent = $('file').value = '';
+  $('timer').textContent = '0:00';
+  draw([]);
+}
+async function accept(blob) {
+  const mine = version;
+  try {
+    const buffer = await decode(blob);
+    if (mine !== version) return;
+    audio = buffer;
+    $('player').src = URL.createObjectURL(blob);
+    $('playback').hidden = false;
+    draw(buffer.getChannelData(0));
+  } catch (e) { $('error').textContent = e.message; }
+}
+function meter(stream) {
+  live = new AudioContext();
+  const analyser = live.createAnalyser(), data = new Float32Array(analyser.fftSize);
+  live.createMediaStreamSource(stream).connect(analyser);
+  (function loop() {
+    analyser.getFloatTimeDomainData(data);
+    draw(data);
+    frame = requestAnimationFrame(loop);
+  })();
+}
+function finished(blob) {
+  clearInterval(ticker);
+  cancelAnimationFrame(frame);
+  live?.close();
+  stop = null;
+  $('record').textContent = 'Record again';
+  $('file').disabled = false;
+  accept(blob);
+}
+$('record').onclick = async () => {
+  if (stop) return stop();
+  clear();
+  $('record').disabled = $('file').disabled = true;
+  try {
+    stop = await startRecording({ onStream: meter, onDone: finished });
+    $('record').textContent = 'Stop recording';
+    const start = Date.now();
+    ticker = setInterval(() => {
+      const s = Math.floor((Date.now() - start) / 1000);
+      $('timer').textContent = `0:${String(s).padStart(2, '0')}`;
+      if (s >= 30) stop?.();
+    }, 250);
+  } catch (e) {
+    $('error').textContent = e.message;
+    $('file').disabled = false;
+  }
+  $('record').disabled = false;
+};
+$('file').onchange = () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  clear();
+  const problem = validateFile(file);
+  if (problem) $('error').textContent = problem;
+  else accept(file);
+};
+$('reset').onclick = $('again').onclick = () => {
+  clear();
+  $('record').textContent = 'Start recording';
+  $('record').focus();
+};
+$('analyze').onclick = async () => {
+  const mine = version, status = $('status');
+  $('error').textContent = '';
+  $('result').hidden = true;
+  $('analyze').disabled = true;
+  status.hidden = false;
+  status.classList.add('busy');
+  status.lastElementChild.textContent = 'Analyzing…';
+  try {
+    const scores = await predict(audio);
+    if (mine !== version) return;
+    const { en, fa } = interpret(scores[0][0]);
+    $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
+    $('fa').textContent = fa;
+    $('scores').replaceChildren(...scores.map(([name, score]) => {
+      const row = document.createElement('label');
+      row.append(`${name}: ${score.toFixed(2)}`, Object.assign(document.createElement('meter'), { value: score }));
+      return row;
+    }));
+    $('result').hidden = false;
+    $('result').focus();
+  } catch (e) {
+    if (mine === version) $('error').textContent = e.message;
+  } finally {
+    status.hidden = true;
+    $('analyze').disabled = false;
+  }
+};
+$('modeNote').hidden = !isDemo;
+if (location.hostname.endsWith('.github.io')) {
+  const repo = location.pathname.split('/')[1];
+  if (repo) Object.assign($('repo'), { href: `https://github.com/${location.hostname.split('.')[0]}/${repo}`, hidden: false });
+}
