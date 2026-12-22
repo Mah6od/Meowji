@@ -29,3 +29,4 @@ Thumbs.db
 .idea/
 
 # models/cat_model.onnx, labels.json and preprocessing_config.json ARE committed.
+!data/explore.json

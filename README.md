@@ -65,3 +65,6 @@ For local runs: `pip install numpy pandas soundfile jupyter`, then run the noteb
 
 ## Web app features
 Record or upload a cat sound and see a possible context, analyzed in your browser. Earn XP, levels and achievements, complete daily missions and keep a private cat journal stored on your device.
+
+## Explore
+Daily Cat, Breed Explorer, Gallery and Favorites, fed by a generated data file. Setup and licensing: [docs/EXPLORE.md](docs/EXPLORE.md).

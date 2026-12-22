@@ -5,7 +5,7 @@
 <title>Meowji: every meow has a story</title>
 <meta name="description" content="Record a meow and explore its possible behavioral context, entirely in your browser.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Vazirmatn&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/explore.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -19,7 +19,7 @@
 <img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="485" height="400">
 </section>
 <section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
-<section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>See what’s on the way.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Coming soon.</p></a></div></section>
+<section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>See what’s on the way.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Meet today’s cat.</p></a></div></section>
 </div>
 <div class="view" id="analyzer" data-title="Meow Analyzer" tabindex="-1">
 <header><h1>Meow Analyzer</h1><p>Possible context for a sound, analyzed on your device.</p></header>
@@ -49,8 +49,13 @@
 <p><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p></section>
 </div>
 <div class="view" id="explore" data-title="Explore Cats" tabindex="-1">
-<header><h1>Explore Cats</h1><p>Breeds and pictures are not connected yet.</p></header>
-<section><div class="tiles"><div class="card" id="explore-daily"><h3>🐱 Daily Cat</h3><p>One cat to meet each day.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-breeds"><h3>📚 Breed Explorer</h3><p>Browse and search breeds.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-gallery"><h3>🖼️ Cat Gallery</h3><p>A gallery of cat pictures.</p><p class="hint">Coming soon.</p></div><div class="card" id="explore-breed"><h3>🔍 Breed Details</h3><p>Facts about a chosen breed.</p><p class="hint">Coming soon.</p></div></div></section>
+<header><h1>Explore Cats</h1><p><a href="#explore-daily">Daily Cat</a> · <a href="#explore-breeds">Breeds</a> · <a href="#explore-gallery">Gallery</a> · <a href="#explore-favorites">Favorites</a></p><p id="exploreStatus" class="hint" role="status"></p></header>
+<section id="explore-daily"><h2>Daily Cat</h2><div id="daily"></div></section>
+<section id="explore-breeds"><h2>Breed Explorer</h2><input id="breedSearch" type="search" placeholder="Search breeds" aria-label="Search breeds"> <select id="originFilter" aria-label="Filter by origin"><option value="">All origins</option></select><div id="breeds" class="grid"></div><button id="moreBreeds" class="btn soft" hidden>Load more</button></section>
+<section id="explore-gallery"><h2>Cat Gallery</h2><select id="breedFilter" aria-label="Filter by breed"><option value="">All breeds</option></select><div id="gallery" class="grid"></div><button id="moreImages" class="btn soft" hidden>Load more</button></section>
+<section id="explore-favorites"><h2>Favorites</h2><div id="favorites" class="grid"></div>
+<p class="hint">Cat data and images from <a href="https://thecatapi.com" target="_blank" rel="noopener">The Cat API</a>. Pictures load from their servers. Favorites stay in this browser.</p></section>
+<dialog id="viewer" aria-label="Cat details"><button id="closeViewer" class="btn soft">Close</button><div id="viewerBody"></div></dialog>
 </div>
 <div class="view" id="games" data-title="Games" tabindex="-1">
 <header><h1>Games</h1><p>Three games are planned. None is playable yet.</p></header>
@@ -88,5 +93,5 @@
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
 <p>Open source thanks: ONNX Runtime Web, Plus Jakarta Sans and Vazirmatn.</p></footer></div>
-<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/core/router.js"></script>
+<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/core/router.js"></script>
 </body></html>
