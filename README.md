@@ -62,3 +62,6 @@ For local runs: `pip install numpy pandas soundfile jupyter`, then run the noteb
 5. Evaluation
 6. ONNX export
 7. Web app and GitHub Pages deployment
+
+## Web app features
+Record or upload a cat sound and see a possible context, analyzed in your browser. Earn XP, levels and achievements, complete daily missions and keep a private cat journal stored on your device.

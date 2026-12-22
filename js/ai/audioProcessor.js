@@ -1,3 +1,5 @@
+export const MIN_SECONDS = 0.5;
+export const TOO_SHORT = 'That clip is too short. Use at least half a second of sound.';
 export function validateFile(file) {
   if (!/\.(wav|mp3|m4a|ogg|webm)$/i.test(file.name)) return 'Choose a WAV, MP3, M4A, OGG or WebM file.';
   if (!file.size) return 'That file is empty.';
@@ -86,6 +88,7 @@ function filterbank(c) {
 }
 // channels: array of Float32Array. Output layout: [1, mel, time, 1].
 export function extractLogMel(channels, rate, c) {
+  if (channels[0].length / rate < MIN_SECONDS) throw new Error(TOO_SHORT);
   const mono = Float64Array.from(channels[0], (_, i) => channels.reduce((a, ch) => a + ch[i], 0) / channels.length);
   const segment = fixLength(resample(mono, rate, c), c);
   const frames = 1 + Math.floor((segment.length - c.n_fft) / c.hop_length);

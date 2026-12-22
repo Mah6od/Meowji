@@ -13,7 +13,7 @@
 | WAV (mono, stereo), MP3, OGG, WebM, M4A upload | PASS | |
 | Corrupt file, wrong extension (incl. FLAC), over 10 MB | PASS | Rejected with a message |
 | Silent file / clipped file | PASS | Silent is refused; clipped is analyzed |
-| 0.05 s file | **FAIL** | Gets a normal prediction |
+| 0.05 s file | PASS | Refused; minimum is 0.5 s |
 | Record, stop, analyze; live waveform | PASS | Fake microphone |
 | 30 s automatic stop | NOT TESTED | |
 | Permission denied | PASS (simulated error) | Real browser prompt NOT TESTED |
@@ -40,6 +40,6 @@ Raw scores and bars were removed from results: a value shown as 1.00 reads as ce
 ## Release blockers
 1. The fixes are not on GitHub.
 2. Live Pages, a real microphone on a phone, and Safari are untested.
-3. No minimum recording length.
+
 
 Also open: non-meow sounds still get a label; the dataset licence is non-commercial (CC BY-NC 4.0).

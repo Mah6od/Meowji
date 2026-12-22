@@ -1,6 +1,6 @@
 // Run from the project root: node tests/parity.mjs
 import { readFileSync } from 'node:fs';
-import { extractLogMel } from '../js/audioProcessor.js';
+import { extractLogMel } from '../js/ai/audioProcessor.js';
 const read = path => JSON.parse(readFileSync(path));
 const config = read('models/preprocessing_config.json');
 const ref = read('training/preprocessing_reference.json');

@@ -1,10 +1,12 @@
-import { startRecording } from './recorder.js';
-import { validateFile, decode } from './audioProcessor.js';
-import { predict, isDemo } from './predictor.js';
-import { interpret } from './translator.js';
+import { startRecording } from '../recorder.js';
+import { onAnalysis } from '../features/companion.js';
+import { validateFile, decode, MIN_SECONDS, TOO_SHORT } from '../ai/audioProcessor.js';
+import { predict, isDemo } from '../ai/predictor.js';
+import { interpret } from '../translator.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('wave'), pen = canvas.getContext('2d');
+const rewarded = new WeakSet();
 let audio, stop, ticker, frame, live, version = 0;
 
 function draw(samples) {
@@ -34,6 +36,7 @@ async function accept(blob) {
   try {
     const buffer = await decode(blob);
     if (mine !== version) return;
+    if (buffer.duration < MIN_SECONDS) throw new Error(TOO_SHORT);
     audio = buffer;
     $('player').src = URL.createObjectURL(blob);
     $('playback').hidden = false;
@@ -105,6 +108,7 @@ $('analyze').onclick = async () => {
     const { en, fa } = interpret(scores[0][0]);
     $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
     $('fa').textContent = fa;
+    if (!isDemo && !rewarded.has(audio)) { rewarded.add(audio); onAnalysis(); }
     $('result').hidden = false;
     $('result').focus();
   } catch (e) {
@@ -114,6 +118,7 @@ $('analyze').onclick = async () => {
     $('analyze').disabled = false;
   }
 };
+addEventListener('pagehide', () => stop?.());
 $('modeNote').hidden = !isDemo;
 if (location.hostname.endsWith('.github.io')) {
   const repo = location.pathname.split('/')[1];

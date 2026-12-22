@@ -5,11 +5,11 @@
 <title>Meowji: every meow has a story</title>
 <meta name="description" content="Record a meow and explore its possible behavioral context, entirely in your browser.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Vazirmatn&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css">
 </head>
 <body>
 <header><a class="brand" href="#top">Meowji</a>
-<nav><a href="#how">How it works</a><a href="#studio">Studio</a><a href="#about">About</a></nav></header>
+<nav><a href="#how">How it works</a><a href="#studio">Studio</a><a href="#companion">My progress</a><a href="#journal">Journal</a><a href="#about">About</a></nav></header>
 <main id="top">
 <section class="hero">
 <div><h1>Every meow has a story.</h1>
@@ -28,7 +28,7 @@
 <p id="timer" class="timer">0:00</p>
 <div class="row"><button id="record" class="btn">Start recording</button>
 <label class="btn soft">Upload audio<input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></label></div>
-<p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. The model hears the most energetic 3 seconds. Audio never leaves your device.</p>
+<p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. Clips need at least half a second. The model hears the most energetic 3 seconds. Audio never leaves your device.</p>
 <p id="error" class="error" role="alert"></p>
 <div id="playback" hidden><audio id="player" controls></audio>
 <div class="row"><button id="analyze" class="btn">Analyze audio</button><button id="reset" class="btn soft">Discard and start over</button></div></div>
@@ -40,6 +40,15 @@
 <p class="hint">This is an estimate, not a translation.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
 </section>
+<section id="companion"><h2>Your companion</h2>
+<div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p></div>
+<div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div>
+<div class="card"><h3>Achievements</h3><ul id="badges"></ul></div></section>
+<section id="journal"><h2>Cat journal</h2>
+<form id="journalForm" class="card"><label>Date<input id="entryDate" type="date" required></label><label>What did you notice?<textarea id="entryText" rows="3" maxlength="2000" required></textarea></label><button id="saveEntry" class="btn">Add entry</button></form>
+<div class="card"><ul id="entries"></ul></div>
+<p class="hint">Progress and journal stay in this browser only and don’t sync between devices.</p>
+<p id="saveNote" class="error" role="status"></p><button id="resetProgress" class="btn soft">Reset my progress</button></section>
 <section id="about"><h2>What Meowji can and can’t tell you</h2>
 <p>Meowji is an experiment in guessing the situation behind a meow: food, brushing or isolation. It uses the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats. It is small and uneven, with about half the clips in the isolation class.</p>
 <p>It cannot read thoughts, translate language, detect pain or illness, or recognize contexts outside those classes. The same sound can mean different things depending on the cat, the place and the moment.</p>
@@ -47,5 +56,5 @@
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
 <p>Open source thanks: ONNX Runtime Web, Plus Jakarta Sans and Vazirmatn.</p></footer>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/core/app.js"></script>
 </body></html>

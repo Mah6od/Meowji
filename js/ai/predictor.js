@@ -21,8 +21,12 @@ export async function predict(audioBuffer) {
   const { labels, config, session } = await loading;
   const { data, dims } = extractLogMel(
     Array.from({ length: audioBuffer.numberOfChannels }, (_, i) => audioBuffer.getChannelData(i)), audioBuffer.sampleRate, config);
-  const output = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data, dims) });
+  const input = new ort.Tensor('float32', data, dims);
+  let output;
+  try { output = await session.run({ [session.inputNames[0]]: input }); }
+  finally { input.dispose(); }
   let scores = Array.from(output[session.outputNames[0]].data);
+  Object.values(output).forEach(tensor => tensor.dispose());
   if (scores.length !== labels.length) throw new Error('The model and its labels don’t match.');
   // Softmax only if the model returned logits.
   if (scores.some(s => s < 0) || Math.abs(scores.reduce((a, b) => a + b) - 1) > 0.01) {
