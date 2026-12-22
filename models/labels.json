@@ -1,7 +1,5 @@
-{
-  "class_names": [
-    "brushing",
-    "food",
-    "isolation"
-  ]
-}
+[
+  "brushing",
+  "food",
+  "isolation"
+]
