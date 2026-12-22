@@ -18,5 +18,5 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .status{text-align:center;padding:20px}.status img{display:block;width:180px;margin:auto;border-radius:24px}
 .busy img{animation:breathe 1.6s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.05)}}
 .result{margin-top:24px}.result img{width:120px;border-radius:24px}#fa{font-family:Vazirmatn,Tahoma,sans-serif;font-size:1.25rem}
-meter{width:100%;height:14px}#scores label{display:block;text-align:left}#about p{max-width:65ch}footer{border-top:1px solid var(--line)}
+#about p{max-width:65ch}footer{border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}

@@ -13,13 +13,14 @@ async function load() {
     document.head.append(Object.assign(document.createElement('script'), { src: ORT + 'ort.min.js', onload, onerror })));
   ort.env.wasm.wasmPaths = ORT;
   const session = await ort.InferenceSession.create('models/cat_model.onnx');
-  return { labels: Object.values(labels), config, session };
+  return { labels: labels.class_names ?? labels.labels ?? Object.values(labels), config, session };
 }
 export async function predict(audioBuffer) {
   if (isDemo) return [['food', 0.6], ['brushing', 0.25], ['isolation', 0.15]];
   loading ??= load().catch(() => { loading = null; throw new Error('The model isn’t available yet, so no prediction was made.'); });
   const { labels, config, session } = await loading;
-  const { data, dims } = await extractLogMel(audioBuffer, config);
+  const { data, dims } = extractLogMel(
+    Array.from({ length: audioBuffer.numberOfChannels }, (_, i) => audioBuffer.getChannelData(i)), audioBuffer.sampleRate, config);
   const output = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data, dims) });
   let scores = Array.from(output[session.outputNames[0]].data);
   if (scores.length !== labels.length) throw new Error('The model and its labels don’t match.');

@@ -28,7 +28,7 @@
 <p id="timer" class="timer">0:00</p>
 <div class="row"><button id="record" class="btn">Start recording</button>
 <label class="btn soft">Upload audio<input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></label></div>
-<p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. Audio never leaves your device.</p>
+<p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. The model hears the most energetic 3 seconds. Audio never leaves your device.</p>
 <p id="error" class="error" role="alert"></p>
 <div id="playback" hidden><audio id="player" controls></audio>
 <div class="row"><button id="analyze" class="btn">Analyze audio</button><button id="reset" class="btn soft">Discard and start over</button></div></div>
@@ -37,12 +37,11 @@
 <article id="result" class="result" tabindex="-1" hidden>
 <img src="assets/images/think.png" alt="">
 <h3 id="label"></h3><p id="fa" lang="fa" dir="rtl"></p>
-<div id="scores"></div>
-<p class="hint">Scores are raw model outputs, not calibrated probabilities. This is an estimate, not a translation.</p>
+<p class="hint">This is an estimate, not a translation.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
 </section>
 <section id="about"><h2>What Meowji can and can’t tell you</h2>
-<p>Meowji is an experiment in guessing the situation behind a meow. The planned classes are food, brushing and isolation, which match the public CatMeows dataset (21 cats of two breeds).</p>
+<p>Meowji is an experiment in guessing the situation behind a meow: food, brushing or isolation. It uses the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats. It is small and uneven, with about half the clips in the isolation class.</p>
 <p>It cannot read thoughts, translate language, detect pain or illness, or recognize contexts outside those classes. The same sound can mean different things depending on the cat, the place and the moment.</p>
 <p><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p></section>
 </main>

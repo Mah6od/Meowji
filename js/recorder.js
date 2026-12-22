@@ -2,7 +2,7 @@ export async function startRecording({ onStream, onDone }) {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
     throw new Error('Recording isn’t supported here. Upload a file instead.');
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) {
     throw new Error(e.name === 'NotAllowedError'
       ? 'Microphone access was denied. Allow it in your browser’s site settings, or upload a file.'

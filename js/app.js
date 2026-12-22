@@ -105,11 +105,6 @@ $('analyze').onclick = async () => {
     const { en, fa } = interpret(scores[0][0]);
     $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
     $('fa').textContent = fa;
-    $('scores').replaceChildren(...scores.map(([name, score]) => {
-      const row = document.createElement('label');
-      row.append(`${name}: ${score.toFixed(2)}`, Object.assign(document.createElement('meter'), { value: score }));
-      return row;
-    }));
     $('result').hidden = false;
     $('result').focus();
   } catch (e) {
