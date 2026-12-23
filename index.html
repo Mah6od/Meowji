@@ -9,8 +9,9 @@
 >
 <title>Meowji: every meow has a story</title>
 <meta name="description" content="Record a meow and explore its possible behavioral context, entirely in your browser.">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Vazirmatn&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/explore.css">
+<link rel="stylesheet" href="css/modern.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -42,8 +43,8 @@
 <div id="status" class="status" role="status" hidden><img src="assets/images/sleep.png" alt=""><span></span></div>
 <article id="result" class="result" tabindex="-1" hidden>
 <img src="assets/images/think.png" alt="">
-<h3 id="label"></h3><p id="fa" lang="fa" dir="rtl"></p>
-<p class="hint">This is an estimate, not a translation.</p>
+<h3 id="label"></h3><div id="scores" class="scores"></div>
+<p class="hint">Bars show how strongly the model leans, not real-world probability. It can be confident and still wrong. This is not a translation.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
 </section><section id="how"><h2>Three little steps</h2>
 <ol class="steps"><li><b>Record or upload</b>Capture your cat’s voice, or choose an audio file.</li>
@@ -54,7 +55,7 @@
 <p><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p></section>
 </div>
 <div class="view" id="explore" data-title="Explore Cats" tabindex="-1">
-<header><h1>Explore Cats</h1><p><a href="#explore-daily">Daily Cat</a> · <a href="#explore-breeds">Breeds</a> · <a href="#explore-gallery">Gallery</a> · <a href="#explore-favorites">Favorites</a></p><p id="exploreStatus" class="hint" role="status"></p></header>
+<header><h1>Explore Cats</h1><p><a href="#explore-daily">Daily Cat</a> <a href="#explore-breeds">Breeds</a> <a href="#explore-gallery">Gallery</a> <a href="#explore-favorites">Favorites</a></p><p id="exploreStatus" class="hint" role="status"></p></header>
 <section id="explore-daily"><h2>Daily Cat</h2><div id="daily"></div></section>
 <section id="explore-breeds"><h2>Breed Explorer</h2><input id="breedSearch" type="search" placeholder="Search breeds" aria-label="Search breeds"> <select id="originFilter" aria-label="Filter by origin"><option value="">All origins</option></select><div id="breeds" class="grid"></div><button id="moreBreeds" class="btn soft" hidden>Load more</button></section>
 <section id="explore-gallery"><h2>Cat Gallery</h2><select id="breedFilter" aria-label="Filter by breed"><option value="">All breeds</option></select><div id="gallery" class="grid"></div><button id="moreImages" class="btn soft" hidden>Load more</button></section>
@@ -97,6 +98,6 @@
 </div>
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
-<p>Open source thanks: ONNX Runtime Web, Plus Jakarta Sans and Vazirmatn.</p></footer></div>
+<p>Open source thanks: ONNX Runtime Web, and Plus Jakarta Sans.</p></footer></div>
 <script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/core/router.js"></script>
 </body></html>

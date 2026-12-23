@@ -106,10 +106,20 @@ $('analyze').onclick = async () => {
   try {
     const scores = await predict(audio);
     if (mine !== version) return;
-    const { en, fa } = interpret(scores[0][0]);
+    const { en } = interpret(scores[0][0]);
     $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
-    $('fa').textContent = fa;
     if (!isDemo && !rewarded.has(audio)) { rewarded.add(audio); onAnalysis(); }
+    $('scores').replaceChildren(...scores.map(([name, score]) => {
+      const percent = score >= 0.995 ? '>99%' : score < 0.005 ? '<1%' : `${Math.round(score * 100)}%`;
+      const row = document.createElement('div');
+      row.className = 'score';
+      row.innerHTML = '<p><span></span><span></span></p><div class="track" aria-hidden="true"><div class="fill"></div></div>';
+      const [label, value] = row.querySelectorAll('span');
+      label.textContent = name;
+      value.textContent = percent;
+      row.querySelector('.fill').style.width = `${score * 100}%`;
+      return row;
+    }));
     $('result').hidden = false;
     $('result').focus();
   } catch (e) {

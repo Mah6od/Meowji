@@ -35,7 +35,7 @@ Screenshots were inspected during testing and are not committed.
 ONNX Runtime Web 1.20.1; input `log_mel` float32 `[1,64,184,1]`; three outputs. The session is reused. Tensors are not explicitly disposed; no problem observed, memory not profiled.
 
 ## Change made during validation
-Raw scores and bars were removed from results: a value shown as 1.00 reads as certainty.
+Raw scores were removed, then restored as labelled percentage bars at the owner’s request.
 
 ## Release blockers
 1. The fixes are not on GitHub.

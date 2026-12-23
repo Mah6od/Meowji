@@ -43,7 +43,8 @@ function heart(image) {
   const button = el('button', { className: 'btn soft heart' });
   button.dataset.fav = image.id;
   const paint = () => {
-    button.textContent = favorites.has(image.id) ? '♥ Saved' : '♡ Save';
+    button.textContent = favorites.has(image.id) ? '♥' : '♡';
+    button.setAttribute('aria-label', favorites.has(image.id) ? 'Remove from favorites' : 'Save to favorites');
     button.setAttribute('aria-pressed', favorites.has(image.id));
   };
   button.onclick = () => {
@@ -228,5 +229,13 @@ async function show() {
       : 'Live cat data isn’t available on this site yet. Favorites still work.';
   }
 }
-addEventListener('viewchange', e => { $('viewer').close(); if (e.detail === 'explore') show(); });
+// One panel at a time, chosen by the hash.
+function showTab() {
+  const panels = [...document.querySelectorAll('#explore > section')];
+  const current = panels.find(p => `#${p.id}` === location.hash) ?? panels[0];
+  for (const panel of panels) panel.hidden = panel !== current;
+  for (const link of document.querySelectorAll('#explore header a'))
+    link.toggleAttribute('aria-current', link.hash === `#${current.id}`);
+}
+addEventListener('viewchange', e => { $('viewer').close(); if (e.detail === 'explore') { showTab(); show(); } });
 renderFavorites();
