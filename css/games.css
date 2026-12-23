@@ -1,6 +1,6 @@
 .game-card{text-align:center;margin:0;transition:transform .2s}.game-card:hover{transform:translateY(-4px)}.game-card img{height:auto}
 .game{max-width:640px;margin:auto;text-align:center}.game>a{display:inline-block;margin:8px}.game progress{width:100%;accent-color:var(--accent)}
-.game .game-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;margin:12px 0;object-fit:contain;background:var(--bg2);border-radius:20px}
+.game .game-photo{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:42vh;margin:12px auto;object-fit:contain;background:var(--bg2);border-radius:20px}
 .choices{display:grid;gap:10px}.choice{min-height:52px;padding:12px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--text);font:600 1rem/1.4 inherit;font-family:inherit;cursor:pointer;text-transform:capitalize;transition:transform .15s,background .2s}
 .choice:hover:not(:disabled){border-color:var(--blue2);transform:translateY(-2px)}.choice.right{background:#dcefe4;border-color:#4f9274}.choice.wrong{background:#fde6ea;border-color:#b64d65}
 .feedback{min-height:3em}
