@@ -35,3 +35,4 @@ Thumbs.db
 
 # models/cat_model.onnx, labels.json and preprocessing_config.json ARE committed.
 !data/explore.json
+!assets/audio/*.wav

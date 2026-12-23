@@ -1,7 +1,8 @@
 const KEY = 'meowji.progress';
 export const VERSION = 1;
 export const fresh = () => ({ version: VERSION, xp: 0, analyses: 0, streak: 0, lastDay: '',
-  daily: { date: '', analyses: 0, done: [] }, achievements: [], journal: [] });
+  daily: { date: '', analyses: 0, done: [] }, achievements: [], journal: [],
+  games: { date: '', xp: 0, played: 0, perfect: 0, best: {} } });
 
 // Keeps valid fields and fills the rest, so partial or damaged data can't break the app.
 export function migrate(raw) {
@@ -15,6 +16,7 @@ export function migrate(raw) {
     base.journal = raw.journal.filter(e => e && typeof e.id === 'string' && typeof e.text === 'string' && typeof e.date === 'string');
   if (raw.daily && Array.isArray(raw.daily.done))
     base.daily = { date: String(raw.daily.date), analyses: Number(raw.daily.analyses) || 0, done: raw.daily.done };
+  if (raw.games && typeof raw.games === 'object') Object.assign(base.games, raw.games, { best: { ...raw.games.best } });
   return base;
 }
 export function load(store) {

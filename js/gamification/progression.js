@@ -8,6 +8,8 @@ export const MISSIONS = [
   { id: 'journal', name: 'Write one journal entry', xp: 20 }
 ];
 export const ACHIEVEMENTS = [
+  { id: 'player', icon: '🎮', name: 'Playful Paws', text: 'Finish 5 games', xp: 25, met: s => s.games.played >= 5 },
+  { id: 'whiz', icon: '🏅', name: 'Perfect Round', text: 'Get every answer right in a game', xp: 25, met: s => s.games.perfect >= 1 },
   { id: 'first-meow', icon: '🐾', name: 'First Meow', text: 'Complete one analysis', xp: 25, met: s => s.analyses >= 1 },
   { id: 'detective', icon: '🔎', name: 'Sound Detective', text: 'Complete 10 analyses', xp: 50, met: s => s.analyses >= 10 },
   { id: 'keeper', icon: '📔', name: 'Journal Keeper', text: 'Keep 5 journal entries', xp: 50, met: s => s.journal.length >= 5 },
@@ -39,3 +41,17 @@ export function record(s, type, now = new Date()) {
   return s;
 }
 export const doneToday = (s, now = new Date()) => s.daily.date === today(now) ? s.daily.done : [];
+export const GAME_XP_PER_DAY = 150;
+// Called once per finished game, so refreshing mid-game earns nothing.
+export function awardGame(s, { id, correct, total }, now = new Date()) {
+  const day = today(now), perfect = total > 0 && correct === total;
+  if (s.games.date !== day) Object.assign(s.games, { date: day, xp: 0 });
+  const earned = Math.max(0, Math.min(correct * 5 + 20 + (perfect ? 10 : 0), GAME_XP_PER_DAY - s.games.xp));
+  s.games.xp += earned;
+  s.xp += earned;
+  s.games.played++;
+  if (perfect) s.games.perfect++;
+  s.games.best[id] = Math.max(s.games.best[id] ?? 0, correct);
+  record(s, 'game', now);
+  return earned;
+}

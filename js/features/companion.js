@@ -1,5 +1,5 @@
 import { fresh, load, save } from '../storage/userProgress.js';
-import { record, levelFor, levelStart, titleFor, doneToday, today, MISSIONS, ACHIEVEMENTS } from '../gamification/progression.js';
+import { awardGame, record, levelFor, levelStart, titleFor, doneToday, today, MISSIONS, ACHIEVEMENTS } from '../gamification/progression.js';
 
 const $ = id => document.getElementById(id);
 let store;
@@ -45,6 +45,8 @@ function resetForm() {
   $('entryDate').value = today();
   $('saveEntry').textContent = 'Add entry';
 }
+export function onGame(result) { const earned = awardGame(state, result); commit(); return earned; }
+export const bestScores = () => state.games.best;
 export function onAnalysis() { record(state, 'analyze'); commit(); }
 
 $('journalForm').onsubmit = event => {

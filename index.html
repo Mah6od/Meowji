@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/explore.css">
 <link rel="stylesheet" href="css/modern.css">
 <link rel="icon" type="image/png" href="assets/images/icon.png">
+<link rel="stylesheet" href="css/games.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -26,7 +27,7 @@
 <img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="720" height="591">
 </section>
 <section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
-<section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>See what’s on the way.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Meet today’s cat.</p></a></div></section>
+<section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>Trivia, breeds and meows.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Meet today’s cat.</p></a></div></section>
 </div>
 <div class="view" id="analyzer" data-title="Meow Analyzer" tabindex="-1">
 <header><h1>Meow Analyzer</h1><p>Possible context for a sound, analyzed on your device.</p></header>
@@ -65,20 +66,20 @@
 <dialog id="viewer" aria-label="Cat details"><button id="closeViewer" class="btn soft">Close</button><div id="viewerBody"></div></dialog>
 </div>
 <div class="view" id="games" data-title="Games" tabindex="-1">
-<header><h1>Games</h1><p>Three games are planned. None is playable yet.</p></header>
-<section><div class="tiles"><a class="card" href="#trivia"><h3>❓ Cat Trivia</h3><p>Test what you know about cats.</p></a><a class="card" href="#guess-breed"><h3>🐈 Guess the Breed</h3><p>Name the breed in a picture.</p></a><a class="card" href="#guess-meow"><h3>👂 Guess the Meow</h3><p>Compare your guess with the model’s.</p></a></div></section>
+<header><h1>Games</h1><p>Play, learn and earn XP.</p></header>
+<section><div id="gameHub" class="tiles"></div><p class="hint">Meow recordings, when added: CatMeows dataset, CC BY-NC 4.0.</p></section>
 </div>
-<div class="view" id="trivia" data-title="❓ Cat Trivia" data-group="games" tabindex="-1">
-<header><h1>❓ Cat Trivia</h1><p>Test what you know about cats.</p></header>
-<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+<div class="view" id="trivia" data-title="Cat Trivia" data-group="games" tabindex="-1">
+<header><h1>Cat Trivia</h1></header>
+<section><div class="card game" id="game-trivia"></div></section>
 </div>
-<div class="view" id="guess-breed" data-title="🐈 Guess the Breed" data-group="games" tabindex="-1">
-<header><h1>🐈 Guess the Breed</h1><p>Name the breed in a picture.</p></header>
-<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+<div class="view" id="guess-breed" data-title="Guess the Breed" data-group="games" tabindex="-1">
+<header><h1>Guess the Breed</h1></header>
+<section><div class="card game" id="game-guess-breed"></div></section>
 </div>
-<div class="view" id="guess-meow" data-title="👂 Guess the Meow" data-group="games" tabindex="-1">
-<header><h1>👂 Guess the Meow</h1><p>Compare your guess with the model’s.</p></header>
-<section><div class="card"><p>This game isn’t ready yet, so it gives no XP.</p><a class="btn soft" href="#games">Back to games</a></div></section>
+<div class="view" id="guess-meow" data-title="Guess the Meow" data-group="games" tabindex="-1">
+<header><h1>Guess the Meow</h1></header>
+<section><div class="card game" id="game-guess-meow"></div></section>
 </div>
 <div class="view" id="journal" data-title="Cat Journal" tabindex="-1">
 <header><h1>Cat Journal</h1><p>Your private notes.</p></header>
@@ -100,5 +101,5 @@
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
 <p>Open source thanks: ONNX Runtime Web, and Plus Jakarta Sans.</p></footer></div>
-<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/core/router.js"></script>
+<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/features/games/games.js"></script><script type="module" src="js/core/router.js"></script>
 </body></html>
