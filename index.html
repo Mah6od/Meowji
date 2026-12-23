@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/gamification.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/explore.css">
 <link rel="stylesheet" href="css/modern.css">
+<link rel="icon" type="image/png" href="assets/images/icon.png">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -22,7 +23,7 @@
 <div><h1>Welcome to Meowji</h1>
 <p>Discover what your cat might be trying to tell you with AI-powered vocalization analysis.</p>
 <a class="btn" href="#studio">Analyze a meow</a> </div>
-<img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="485" height="400">
+<img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="720" height="591">
 </section>
 <section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
 <section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>See what’s on the way.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Meet today’s cat.</p></a></div></section>
@@ -40,7 +41,7 @@
 <div id="playback" hidden><audio id="player" controls></audio>
 <div class="row"><button id="analyze" class="btn">Analyze audio</button><button id="reset" class="btn soft">Discard and start over</button></div></div>
 </div>
-<div id="status" class="status" role="status" hidden><img src="assets/images/sleep.png" alt=""><span></span></div>
+<div id="status" class="status" role="status" hidden><img src="assets/images/work.png" alt=""><span></span></div>
 <article id="result" class="result" tabindex="-1" hidden>
 <img src="assets/images/think.png" alt="">
 <h3 id="label"></h3><div id="scores" class="scores"></div>

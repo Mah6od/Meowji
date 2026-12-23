@@ -17,7 +17,7 @@ function render() {
   $('level').textContent = `Level ${level}: ${titleFor(level)}`;
   $('xp').textContent = `${state.xp} XP, ${next - state.xp} to the next level`;
   Object.assign($('xpBar'), { max: next - start, value: state.xp - start });
-  $('mascot').src = `assets/images/${['sleep', 'sleep', 'think', 'think', 'logo'][Math.min(level, 5) - 1]}.png`;
+  $('mascot').src = `assets/images/${['sleep', 'sit', 'think', 'wave', 'dance'][Math.min(level, 5) - 1]}.png`;
   $('missions').replaceChildren(...MISSIONS.map(m =>
     el('li', `${doneToday(state).includes(m.id) ? '✓ Done' : '○'} ${m.name} (+${m.xp} XP)`)));
   $('badges').replaceChildren(...ACHIEVEMENTS.map(a => {
