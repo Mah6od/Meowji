@@ -43,7 +43,7 @@ export function record(s, type, now = new Date()) {
 export const doneToday = (s, now = new Date()) => s.daily.date === today(now) ? s.daily.done : [];
 export const GAME_XP_PER_DAY = 150;
 // Called once per finished game, so refreshing mid-game earns nothing.
-export function awardGame(s, { id, correct, total }, now = new Date()) {
+export function awardGame(s, { id, correct, total, player }, now = new Date()) {
   const day = today(now), perfect = total > 0 && correct === total;
   if (s.games.date !== day) Object.assign(s.games, { date: day, xp: 0 });
   const earned = Math.max(0, Math.min(correct * 5 + 20 + (perfect ? 10 : 0), GAME_XP_PER_DAY - s.games.xp));
@@ -51,7 +51,12 @@ export function awardGame(s, { id, correct, total }, now = new Date()) {
   s.xp += earned;
   s.games.played++;
   if (perfect) s.games.perfect++;
-  s.games.best[id] = Math.max(s.games.best[id] ?? 0, correct);
+  // bestBy remembers who set each best score; a tie keeps the first holder.
+  if (!(id in s.games.best) || correct > s.games.best[id]) {
+    s.games.best[id] = correct;
+    if (player) s.games.bestBy[id] = player;
+    else delete s.games.bestBy[id];
+  }
   record(s, 'game', now);
   return earned;
 }

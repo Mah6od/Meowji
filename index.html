@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/modern.css">
 <link rel="icon" type="image/png" href="assets/images/icon.png">
 <link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/identity.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -21,12 +22,12 @@
 <main><p id="saveNote" class="error" role="status"></p>
 <div class="view" id="dashboard" data-title="Dashboard" tabindex="-1">
 <section class="hero">
-<div><h1>Welcome to Meowji</h1>
+<div><h1 id="heroTitle">Welcome to Meowji</h1>
 <p>Discover what your cat might be trying to tell you with AI-powered vocalization analysis.</p>
 <a class="btn" href="#studio">Analyze a meow</a> </div>
 <img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="720" height="591">
 </section>
-<section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
+<section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><p id="companionGreeting" hidden></p><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
 <section><h2>Jump in</h2><div class="tiles"><a class="card" href="#studio"><h3>🎙️ Analyze</h3><p>Record or upload a sound.</p></a><a class="card" href="#journal"><h3>📔 Journal</h3><p>Note what your cat did.</p></a><a class="card" href="#games"><h3>🎮 Games</h3><p>Trivia, breeds and meows.</p></a><a class="card" href="#explore-daily"><h3>🐱 Daily Cat</h3><p>Meet today’s cat.</p></a></div></section>
 </div>
 <div class="view" id="analyzer" data-title="Meow Analyzer" tabindex="-1">
@@ -94,12 +95,21 @@
 </div>
 <div class="view" id="settings" data-title="Profile & Settings" tabindex="-1">
 <header><h1>Profile & Settings</h1><p>Your progress and data.</p></header>
-<section><div class="card"><h3 id="profile"></h3><p id="profileStats"></p><p class="hint">Companion titles: Beginner, Curious, Explorer, Expert, Master.</p></div>
-<div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. Journal and progress stay in this browser only and don’t sync.</p></div>
-<div class="card"><h3>Your data</h3><p>This erases XP, achievements and journal entries.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
+<section><div class="card"><h3>Your name</h3><form id="nameForm" novalidate><label for="nameInput">What Meowji calls you</label><input id="nameInput" class="name-input" type="text" dir="auto" autocomplete="nickname" aria-describedby="nameStatus"><button class="btn">Save name</button></form><p id="nameStatus" class="hint" role="status"></p><p class="hint">Saved only in this browser. It isn’t an account or a password, and it doesn’t follow you to other devices. Clearing browser data removes it.</p></div>
+<div class="card"><h3 id="profile"></h3><p id="profileStats"></p><p class="hint">Companion titles: Beginner, Curious, Explorer, Expert, Master.</p></div>
+<div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. Your name, journal and progress stay in this browser only and don’t sync.</p></div>
+<div class="card"><h3>Your data</h3><p>This erases XP, achievements, game records and journal entries. Your name stays.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
 </div>
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
 <p>Open source thanks: ONNX Runtime Web, and Plus Jakarta Sans.</p></footer></div>
-<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/features/games/games.js"></script><script type="module" src="js/core/router.js"></script>
+<dialog id="welcome" class="welcome" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
+<img src="assets/images/wave.png" alt="" width="130" height="130">
+<h2 id="welcomeTitle">Welcome to Meowji!</h2>
+<p id="welcomeText">Before we start, what should we call you?</p>
+<form id="welcomeForm" novalidate><input id="welcomeName" class="name-input" type="text" dir="auto" placeholder="Your name" aria-label="Your name" aria-describedby="welcomeError" autocomplete="nickname" autofocus>
+<p id="welcomeError" class="error" role="alert"></p><button class="btn">Let’s go!</button></form>
+<p class="hint">Stays in this browser only.</p>
+</dialog>
+<script type="module" src="js/core/app.js"></script><script type="module" src="js/features/overview.js"></script><script type="module" src="js/features/explore.js"></script><script type="module" src="js/features/games/games.js"></script><script type="module" src="js/features/identity.js"></script><script type="module" src="js/core/router.js"></script>
 </body></html>

@@ -3,6 +3,7 @@ import { QUESTIONS } from './questions.js';
 import { createLoader } from '../../api/catData.js';
 import { apiBase, createApiSource, createStaticSource } from '../../api/catClient.js';
 import { onGame, bestScores } from '../companion.js';
+import { currentName, nameTag } from '../identity.js';
 
 const base = apiBase(document.querySelector('meta[name="meowji-api-base"]')?.content, location.hostname);
 const source = base ? createApiSource(base, url => fetch(url)) : createStaticSource(createLoader(url => fetch(url, { cache: 'no-cache' })));
@@ -43,10 +44,12 @@ async function start(id) {
 }
 function play(id, host, session) {
   if (session.done) {
-    const earned = onGame({ id, correct: session.score, total: session.total });
+    const earned = onGame({ id, correct: session.score, total: session.total, player: currentName() });
     const again = button('Play again', () => start(id));
     host.replaceChildren(el('img', { src: 'assets/images/dance.png', alt: '', width: 160, height: 160 }),
-      el('h2', { textContent: `You scored ${session.score} out of ${session.total}` }),
+      currentName()
+        ? el('h2', {}, nameTag(), `, you scored ${session.score} out of ${session.total}`)
+        : el('h2', { textContent: `You scored ${session.score} out of ${session.total}` }),
       el('p', { textContent: earned ? `+${earned} XP` : 'Today’s game XP limit is reached. Play on for fun.' }), again, back());
     return again.focus();
   }

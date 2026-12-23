@@ -15,3 +15,8 @@ External dependencies: Google Fonts; ONNX Runtime Web 1.20.1 (jsDelivr, loaded o
 `js/core` entry point and hash router (`.view` blocks in `index.html`), `js/ai` preprocessing and inference, `js/storage` versioned progress (localStorage key `meowji.progress`), `js/gamification` rules, `js/features` progress and journal UI.
 
 Level n starts at 50·n·(n−1) XP. Analysis: 10 XP (5 per day, not in demo mode). Daily missions: 20 XP each. Tests: `node --test tests/progress.test.mjs` and `node tests/parity.mjs`.
+
+## Your name
+On the first visit Meowji asks what to call you. The name is stored in localStorage key `meowji.user` as `{ "version": 1, "name": "…" }`, can be changed in Settings, and is kept when progress is reset. It is trimmed, limited to 30 characters and may be written in any script, including Persian. Best game scores also record the name used when they were set (`games.bestBy`).
+
+It is display text only, not authentication or account security. It exists only in that browser, does not identify the same person on other devices or browsers, and is removed when browser data is cleared. Nothing else personal is collected.

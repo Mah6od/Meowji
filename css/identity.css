@@ -1,0 +1,8 @@
+dialog.welcome{width:min(420px,92vw);text-align:center;overflow-wrap:anywhere}
+.welcome h2{margin:0 0 4px}
+.welcome img{width:130px;max-height:none;margin:0 auto 8px;background:none;border-radius:0}
+.welcome .btn{width:100%}
+input.name-input{display:block;width:100%;margin:6px 0 10px;padding:12px 16px;border:1px solid var(--blue2);border-radius:99px;font:inherit;color:var(--text);text-align:center}
+.card input.name-input{max-width:360px;text-align:start}
+.welcome .error,.welcome .hint{min-height:1.65em;margin:0 0 8px}
+#heroTitle,#companionGreeting,.game h2,.game p{overflow-wrap:anywhere}
