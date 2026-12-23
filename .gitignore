@@ -15,6 +15,11 @@ logs/
 *.ckpt
 saved_model/
 
+# Local secrets
+.env
+.env.local
+.env.*.local
+
 # Python / Jupyter
 __pycache__/
 *.pyc

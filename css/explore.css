@@ -5,4 +5,5 @@
 .missing{display:grid;place-items:center;font-size:.8rem}.heart{margin-top:6px}
 #explore select,#explore input{padding:10px;border:1px solid var(--blue2);border-radius:12px;font:inherit;max-width:100%}
 dialog{border:0;border-radius:28px;padding:24px;width:min(560px,92vw);color:var(--text)}dialog img{display:block;border-radius:16px;margin-bottom:12px}dt{font-weight:600}dd{margin:0 0 8px}
-.loading .grid:empty,.loading #daily:empty{min-height:160px;border-radius:20px;background:var(--bg2);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
+.skeleton{aspect-ratio:1;max-width:420px;min-height:140px;border-radius:20px;background:var(--bg2);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
+.failure,.note-line{grid-column:1/-1}@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}

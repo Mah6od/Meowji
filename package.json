@@ -2,5 +2,10 @@
   "name": "meowji",
   "version": "1.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "dev": "node server/index.js",
+    "test": "node --test tests/progress.test.mjs tests/explore.test.mjs tests/proxy.test.mjs && node tests/parity.mjs"
+  }
 }
