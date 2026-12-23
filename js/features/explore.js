@@ -27,9 +27,9 @@ const note = message => el('p', { className: 'note-line', textContent: message }
 const skeletons = count => Array.from({ length: count }, () => el('div', { className: 'skeleton', ariaHidden: 'true' }));
 
 const MESSAGES = {
-  auth: 'The Cat API rejected the server’s credentials. Check the key in .env.local and restart.',
+  auth: 'The Cat API rejected the server’s credentials. Check the server’s API key.',
   rate_limit: 'Request limit reached.',
-  unavailable: 'The Cat API is unavailable. Check that the server is running (npm run dev).',
+  unavailable: 'Cat data is unavailable right now. The server may be starting; try again in a minute.',
   bad_response: 'The Cat API sent data that couldn’t be read.',
   not_found: 'That item wasn’t found.'
 };

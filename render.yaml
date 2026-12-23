@@ -1,0 +1,17 @@
+# The Cat API proxy. Read docs/EXPLORE.md before deploying: publishing its data needs permission.
+services:
+  - type: web
+    name: meowji-cat-proxy
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: CAT_API_KEY
+        sync: false # entered in the dashboard, never stored here
+      - key: ALLOWED_ORIGIN
+        value: https://mah6od.github.io
+      - key: NODE_VERSION
+        value: "22"

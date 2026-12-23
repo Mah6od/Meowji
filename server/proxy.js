@@ -1,4 +1,6 @@
-// Local development server: serves the frontend and a restricted proxy to The Cat API.
+// Restricted proxy to The Cat API.
+// Local (no allowedOrigin): also serves the frontend, loopback only.
+// Production (allowedOrigin set): API only, CORS limited to that origin.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
@@ -86,34 +88,67 @@ export function createProxy({ key, fetcher = fetch, now = Date.now, perMinute = 
   };
 }
 
+// Fixed one-minute window per visitor. Best effort: forwarded addresses can be forged,
+// so the upstream limit in createProxy is what protects the key's quota.
+function visitorLimit(max, now) {
+  const seen = new Map();
+  return req => {
+    const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim().slice(0, 64) || req.socket.remoteAddress;
+    const time = now();
+    let entry = seen.get(ip);
+    if (!entry || time >= entry.reset) {
+      if (seen.size >= 5000) seen.delete(seen.keys().next().value);
+      seen.set(ip, entry = { count: 0, reset: time + 60e3 });
+    }
+    return ++entry.count > max ? Math.ceil((entry.reset - time) / 1000) : 0;
+  };
+}
+
 export function createApp(options) {
+  const { allowedOrigin, perVisitor = 30, now = Date.now } = options;
   const proxy = createProxy(options);
+  const wait = visitorLimit(perVisitor, now);
   const send = (res, status, body, headers = {}) => {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers });
     res.end(JSON.stringify(body));
   };
   return createServer(async (req, res) => {
-    // Loopback names only, so a web page using DNS rebinding can't spend the quota.
-    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return send(res, 403, { error: { code: 'forbidden' } });
+    // Locally, loopback names only, so a DNS-rebinding page can't spend the quota.
+    if (!allowedOrigin && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host ?? '')) return send(res, 403, { error: { code: 'forbidden' } });
+    const allowed = allowedOrigin && req.headers.origin === allowedOrigin;
+    if (allowedOrigin) res.setHeader('vary', 'Origin');
+    if (allowed) {
+      res.setHeader('access-control-allow-origin', allowedOrigin);
+      res.setHeader('access-control-expose-headers', 'pagination-count, pagination-page, pagination-limit, retry-after');
+    }
+    if (req.method === 'OPTIONS' && allowed) return res.writeHead(204, { 'access-control-allow-methods': 'GET', 'access-control-max-age': '600' }).end();
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: { code: 'method_not_allowed' } });
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname === '/api/health') return send(res, 200, { ok: true, keyConfigured: Boolean(options.key) });
       if (url.pathname.startsWith('/api/')) {
+        if (allowedOrigin) {
+          if (!allowed) return send(res, 403, { error: { code: 'forbidden', message: 'Origin not allowed.' } });
+          const retryAfter = wait(req);
+          if (retryAfter) return send(res, 429, { error: { code: 'rate_limit', message: 'Too many requests.', retryAfter } }, { 'retry-after': String(retryAfter) });
+        }
         const { body, headers } = await proxy(url.pathname.slice(4), url.searchParams);
         return send(res, 200, body, headers);
       }
+      if (allowedOrigin) return send(res, 404, { error: { code: 'not_found' } });
       const file = normalize(decodeURIComponent(url.pathname)).split(sep).join('/').replace(/^\/+/, '') || 'index.html';
-      const allowed = PUBLIC.some(p => p.endsWith('/') ? file.startsWith(p) : file === p)
+      const servable = PUBLIC.some(p => p.endsWith('/') ? file.startsWith(p) : file === p)
         && !file.split('/').some(part => part.startsWith('.')) && TYPES[extname(file)];
-      if (!allowed) return send(res, 404, { error: { code: 'not_found' } });
+      if (!servable) return send(res, 404, { error: { code: 'not_found' } });
       const content = await readFile(join(ROOT, file)).catch(() => null);
       if (!content) return send(res, 404, { error: { code: 'not_found' } });
       res.writeHead(200, { 'content-type': TYPES[extname(file)], 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
       res.end(content);
     } catch (error) {
+      if (!(error instanceof ProxyError)) console.error(error);
       if (!(error instanceof ProxyError)) return send(res, 500, { error: { code: 'unavailable', message: 'Local server error.' } });
       const { status, code, message, retryAfter } = error;
+      if (status >= 500 || code === 'auth') console.error(`${code} ${status}: ${message}`);
       send(res, status, { error: { code, message, retryAfter } }, retryAfter ? { 'retry-after': String(retryAfter) } : {});
     }
   });

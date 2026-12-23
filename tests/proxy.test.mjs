@@ -117,3 +117,34 @@ test('proxy base is local by default and off on a hosted page', async () => {
   const fallback = createStaticSource(async () => ({ breeds: [], images: [] }));
   assert.ok((await fallback.images()).items[0].id.startsWith('demo-'));
 });
+
+test('production: CORS for one origin, API only, per-visitor limit', async () => {
+  const origin = 'https://u.github.io';
+  let time = 0;
+  const fetcher = async () => reply(200, [breed], { 'pagination-count': '1' });
+  await withServer({ key: 'k', allowedOrigin: origin, perVisitor: 2, now: () => time, fetcher }, async url => {
+    const get = (path, headers = { origin }) => fetch(url + path, { headers });
+    const good = await get('/api/breeds');
+    assert.equal(good.status, 200);
+    assert.equal(good.headers.get('access-control-allow-origin'), origin);
+    assert.match(good.headers.get('access-control-expose-headers'), /pagination-count/);
+    for (const headers of [{}, { origin: 'https://evil.example' }]) {
+      const bad = await get('/api/breeds', headers);
+      assert.equal(bad.status, 403);
+      assert.equal(bad.headers.get('access-control-allow-origin'), null);
+    }
+    assert.equal((await get('/api/health', {})).status, 200);
+    for (const path of ['/', '/index.html', '/js/api/catClient.js']) assert.equal((await get(path)).status, 404);
+    await get('/api/breeds');
+    const limited = await get('/api/breeds');
+    assert.equal(limited.status, 429);
+    assert.equal(limited.headers.get('retry-after'), '60');
+    assert.equal(limited.headers.get('access-control-allow-origin'), origin);
+    assert.equal((await get('/api/breeds', { origin, 'x-forwarded-for': '203.0.113.5' })).status, 200);
+    time = 60e3;
+    assert.equal((await get('/api/breeds')).status, 200);
+  });
+});
+test('a bare service URL gets the /api path', () => {
+  assert.equal(apiBase('https://p.onrender.com/', 'u.github.io'), 'https://p.onrender.com/api');
+});

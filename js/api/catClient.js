@@ -9,7 +9,10 @@ export class CatError extends Error {
 
 // An https URL in the page's meta tag wins. Otherwise only local pages use a proxy.
 export function apiBase(configured, hostname) {
-  if (configured?.startsWith('https://')) return configured.replace(/\/+$/, '');
+  if (configured?.startsWith('https://')) {
+    const url = configured.replace(/\/+$/, '');
+    return new URL(url).pathname === '/' ? `${url}/api` : url; // accept the bare service URL
+  }
   return ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ? '/api' : null;
 }
 
