@@ -11,7 +11,8 @@ export class CatError extends Error {
 export function apiBase(configured, hostname) {
   if (configured?.startsWith('https://')) {
     const url = configured.replace(/\/+$/, '');
-    return new URL(url).pathname === '/' ? `${url}/api` : url; // accept the bare service URL
+    try { return new URL(url).pathname === '/' ? `${url}/api` : url; } // accept the bare service URL
+    catch { console.warn('meowji-api-base is not a valid URL; live cat data is off.'); }
   }
   return ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ? '/api' : null;
 }

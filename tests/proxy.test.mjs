@@ -146,5 +146,6 @@ test('production: CORS for one origin, API only, per-visitor limit', async () =>
   });
 });
 test('a bare service URL gets the /api path', () => {
+  assert.equal(apiBase('https://<service>.onrender.com/api', 'u.github.io'), null);
   assert.equal(apiBase('https://p.onrender.com/', 'u.github.io'), 'https://p.onrender.com/api');
 });
