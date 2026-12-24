@@ -17,6 +17,7 @@
 <link rel="icon" type="image/png" href="assets/images/icon.png">
 <link rel="stylesheet" href="css/games.css">
 <link rel="stylesheet" href="css/identity.css">
+<link rel="stylesheet" href="css/story.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
@@ -25,8 +26,8 @@
 <div class="view" id="dashboard" data-title="Dashboard" tabindex="-1">
 <section class="hero">
 <div><h1 id="heroTitle">Welcome to Meowji</h1>
-<p>Discover what your cat might be trying to tell you with AI-powered vocalization analysis.</p>
-<a class="btn" href="#studio">Analyze a meow</a> </div>
+<p>Record a meow, see what might be behind it, and read what your cat could be saying.</p>
+<a class="btn" href="#studio">Analyze a meow</a> <a class="btn soft" href="#how">How it works</a></div>
 <img src="assets/images/logo.png" alt="Meowji, a smiling white cat with blue stripes" width="720" height="591">
 </section>
 <section id="companion"><div class="tiles"><div class="card"><img id="mascot" src="assets/images/sleep.png" alt="Your Meowji companion"><p id="companionGreeting" hidden></p><h3 id="level"></h3><progress id="xpBar" aria-label="Progress to next level"></progress><p id="xp"></p><p id="streak"></p></div><div class="card"><h3>Today’s missions</h3><ul id="missions"></ul><p class="hint">Only record sounds your cat makes naturally. Old recordings count too.</p></div><div class="card"><h3>Achievements</h3><p id="highlights"></p><a href="#achievements">See all</a></div></div></section>
@@ -48,16 +49,24 @@
 <div id="status" class="status" role="status" hidden><img src="assets/images/work.png" alt=""><span></span></div>
 <article id="result" class="result" tabindex="-1" hidden>
 <img src="assets/images/think.png" alt="">
-<h3 id="label"></h3><p id="voice" class="voice" role="status" hidden></p><div id="scores" class="scores"></div>
+<p id="voice" class="voice" role="status" hidden></p><h3 id="label"></h3><div id="scores" class="scores"></div>
 <p class="hint">Bars show how strongly the model leans, not real-world probability. It can be confident and still wrong. This is not a translation. The cat’s message is AI-written for fun from the three scores only; your audio is never sent.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
-</section><section id="how"><h2>Three little steps</h2>
-<ol class="steps"><li><b>Record or upload</b>Capture your cat’s voice, or choose an audio file.</li>
-<li><b>Let Meowji listen</b>The sound is analyzed on your device.</li>
-<li><b>Explore the meaning</b>See which context it may fit, as an estimate.</li></ol></section><section id="about"><h2>What Meowji can and can’t tell you</h2>
-<p>Meowji is an experiment in guessing the situation behind a meow: food, brushing or isolation. It uses the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats. It is small and uneven, with about half the clips in the isolation class.</p>
-<p>It cannot read thoughts, translate language, detect pain or illness, or recognize contexts outside those classes. The same sound can mean different things depending on the cat, the place and the moment.</p>
-<p><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p></section>
+</section><section id="how"><p class="eyebrow">How it works</p><h2>From meow to message</h2>
+<ol class="flow">
+<li><img src="assets/images/wave.png" alt=""><h3>Record or upload</h3><p>Catch your cat’s voice, or choose an audio file.</p></li>
+<li><img src="assets/images/sit.png" alt=""><h3>Is that a cat?</h3><p>A sound detector listens first. No clear cat sound, no result.</p></li>
+<li><img src="assets/images/think.png" alt=""><h3>Guess the context</h3><p>See how strongly it leans to food, brushing or isolation.</p></li>
+<li><img src="assets/images/dance.png" alt=""><h3>Hear from your cat</h3><p>Get a playful line written from those three scores.</p></li>
+</ol></section>
+<section id="about"><p class="eyebrow">About the project</p><h2>What Meowji can and can’t tell you</h2>
+<div class="facts">
+<div class="fact can"><h3>It can</h3><ul><li>Check whether a clip sounds like a cat</li><li>Guess which of three situations a meow resembles</li><li>Turn that guess into a friendly message</li></ul></div>
+<div class="fact cannot"><h3>It can’t</h3><ul><li>Read thoughts or translate cat language</li><li>Detect pain or illness</li><li>Recognize other situations, or be sure about these three</li></ul></div>
+<div class="fact"><h3>Your privacy</h3><ul><li>Audio is analyzed on your device and never uploaded</li><li>Only the three scores are sent to an AI service for the cat’s message</li><li>Your name and journal stay in this browser</li></ul></div>
+</div>
+<p class="vet"><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p>
+<p class="credit">The context model learned from the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats, small and uneven, with about half in the isolation class. Cat sounds are detected with Google’s YAMNet.</p></section>
 </div>
 <div class="view" id="explore" data-title="Explore Cats" tabindex="-1">
 <header><h1>Explore Cats</h1><p><a href="#explore-daily">Daily Cat</a> <a href="#explore-breeds">Breeds</a> <a href="#explore-gallery">Gallery</a> <a href="#explore-favorites">Favorites</a></p><p id="exploreStatus" class="hint" role="status"></p></header>
@@ -103,8 +112,7 @@
 <div class="card"><h3>Your data</h3><p>This erases XP, achievements, game records and journal entries. Your name stays.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
 </div>
 </main>
-<footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a>
-<p>Open source thanks: ONNX Runtime Web, and Plus Jakarta Sans.</p></footer></div>
+<footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a></footer></div>
 <dialog id="welcome" class="welcome" aria-labelledby="welcomeTitle" aria-describedby="welcomeText">
 <img src="assets/images/wave.png" alt="" width="130" height="130">
 <h2 id="welcomeTitle">Welcome to Meowji!</h2>
