@@ -22,7 +22,7 @@ export async function decode(blob) {
 }
 
 // Everything below is a port of training/preprocessing.py (written by notebook 03).
-function resample(x, from, c) {
+export function resample(x, from, c) {
   const to = c.sample_rate;
   if (from === to) return x;
   const cutoff = Math.min(1, to / from) * c.resampler.rolloff;

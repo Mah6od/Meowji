@@ -2,6 +2,7 @@ import { startRecording } from '../recorder.js';
 import { onAnalysis } from '../features/companion.js';
 import { validateFile, decode, MIN_SECONDS, TOO_SHORT } from '../ai/audioProcessor.js';
 import { predict, isDemo } from '../ai/predictor.js';
+import { detectCat, NO_CAT } from '../ai/catDetector.js';
 import { interpret } from '../translator.js';
 
 const $ = id => document.getElementById(id);
@@ -102,8 +103,16 @@ $('analyze').onclick = async () => {
   $('analyze').disabled = true;
   status.hidden = false;
   status.classList.add('busy');
-  status.lastElementChild.textContent = 'Analyzing…';
+  const say = text => { if (mine === version) status.lastElementChild.textContent = text; };
+  say('Analyzing…');
   try {
+    if (!isDemo) {
+      const { is_cat } = await detectCat(audio, say);
+      if (mine !== version) return;
+      // Stop here: no classification, result or XP without a cat sound.
+      if (!is_cat) { $('error').textContent = NO_CAT; return; }
+      say('Analyzing…');
+    }
     const scores = await predict(audio);
     if (mine !== version) return;
     const { en } = interpret(scores[0][0]);

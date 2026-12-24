@@ -20,3 +20,8 @@ Level n starts at 50·n·(n−1) XP. Analysis: 10 XP (5 per day, not in demo mod
 On the first visit Meowji asks what to call you. The name is stored in localStorage key `meowji.user` as `{ "version": 1, "name": "…" }`, can be changed in Settings, and is kept when progress is reset. It is trimmed, limited to 30 characters and may be written in any script, including Persian. Best game scores also record the name used when they were set (`games.bestBy`).
 
 It is display text only, not authentication or account security. It exists only in that browser, does not identify the same person on other devices or browsers, and is removed when browser data is cleared. Nothing else personal is collected.
+
+## Cat sound check
+Before classifying, YAMNet (TensorFlow.js, `models/yamnet/`) checks that the clip holds a cat sound. The score is the `Cat` class averaged over all frames; 0.5 or higher passes (`models/yamnet/detector.json`). This matches the Colab notebook. Otherwise the classifier does not run and no XP is given.
+
+It runs in a Web Worker on first use (about 16 MB of model files, plus TensorFlow.js 4.22.0 from jsDelivr). `?demo=1` skips it. The filter has only been tried on a few clips and can be wrong in both directions.
