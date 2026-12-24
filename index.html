@@ -20,8 +20,8 @@
 <link rel="stylesheet" href="css/story.css">
 </head>
 <body>
-<aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a></nav></aside>
-<div class="page"><div class="topbar"><a class="brand" href="#dashboard">Meowji</a><span><a href="#achievements" aria-label="Achievements">🏆</a><a href="#settings" aria-label="Profile and settings">⚙️</a></span></div>
+<aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a><a href="#about" data-nav="about" class="secondary"><span aria-hidden="true">ℹ️</span>About</a></nav></aside>
+<div class="page"><div class="topbar"><a class="brand" href="#dashboard">Meowji</a><span><a href="#achievements" aria-label="Achievements">🏆</a><a href="#settings" aria-label="Profile and settings">⚙️</a><a href="#about" aria-label="About">ℹ️</a></span></div>
 <main><p id="saveNote" class="error" role="status"></p>
 <div class="view" id="dashboard" data-title="Dashboard" tabindex="-1">
 <section class="hero">
@@ -35,6 +35,13 @@
 </div>
 <div class="view" id="analyzer" data-title="Meow Analyzer" tabindex="-1">
 <header><h1>Meow Analyzer</h1><p>Possible context for a sound, analyzed on your device.</p></header>
+<section id="how"><p class="eyebrow">How it works</p><h2>From meow to message</h2>
+<ol class="flow">
+<li><img src="assets/images/wave.png" alt=""><h3>Record or upload</h3><p>Catch your cat’s voice, or choose an audio file.</p></li>
+<li><img src="assets/images/sit.png" alt=""><h3>Is that a cat?</h3><p>A sound detector listens first. No clear cat sound, no result.</p></li>
+<li><img src="assets/images/think.png" alt=""><h3>Guess the context</h3><p>See how strongly it leans to food, brushing or isolation.</p></li>
+<li><img src="assets/images/dance.png" alt=""><h3>Hear from your cat</h3><p>Get a playful line written from those three scores.</p></li>
+</ol></section>
 <section id="studio"><p id="modeNote" class="note" hidden>Demo mode: results are fixed samples, not predictions from your audio.</p>
 <div class="studio">
 <canvas id="wave" width="600" height="120" aria-label="Audio waveform" role="img"></canvas>
@@ -52,22 +59,7 @@
 <p id="voice" class="voice" role="status" hidden></p><h3 id="label"></h3><div id="scores" class="scores"></div>
 <p class="hint">Bars show how strongly the model leans, not real-world probability. It can be confident and still wrong. This is not a translation. The cat’s message is AI-written for fun from the three scores only; your audio is never sent.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
-</section><section id="how"><p class="eyebrow">How it works</p><h2>From meow to message</h2>
-<ol class="flow">
-<li><img src="assets/images/wave.png" alt=""><h3>Record or upload</h3><p>Catch your cat’s voice, or choose an audio file.</p></li>
-<li><img src="assets/images/sit.png" alt=""><h3>Is that a cat?</h3><p>A sound detector listens first. No clear cat sound, no result.</p></li>
-<li><img src="assets/images/think.png" alt=""><h3>Guess the context</h3><p>See how strongly it leans to food, brushing or isolation.</p></li>
-<li><img src="assets/images/dance.png" alt=""><h3>Hear from your cat</h3><p>Get a playful line written from those three scores.</p></li>
-</ol></section>
-<section id="about"><p class="eyebrow">About the project</p><h2>What Meowji can and can’t tell you</h2>
-<div class="facts">
-<div class="fact can"><h3>It can</h3><ul><li>Check whether a clip sounds like a cat</li><li>Guess which of three situations a meow resembles</li><li>Turn that guess into a friendly message</li></ul></div>
-<div class="fact cannot"><h3>It can’t</h3><ul><li>Read thoughts or translate cat language</li><li>Detect pain or illness</li><li>Recognize other situations, or be sure about these three</li></ul></div>
-<div class="fact"><h3>Your privacy</h3><ul><li>Audio is analyzed on your device and never uploaded</li><li>Only the three scores are sent to an AI service for the cat’s message</li><li>Your name and journal stay in this browser</li></ul></div>
-</div>
-<p class="vet"><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p>
-<p class="credit">The context model learned from the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats, small and uneven, with about half in the isolation class. Cat sounds are detected with Google’s YAMNet.</p></section>
-</div>
+</section></div>
 <div class="view" id="explore" data-title="Explore Cats" tabindex="-1">
 <header><h1>Explore Cats</h1><p><a href="#explore-daily">Daily Cat</a> <a href="#explore-breeds">Breeds</a> <a href="#explore-gallery">Gallery</a> <a href="#explore-favorites">Favorites</a></p><p id="exploreStatus" class="hint" role="status"></p></header>
 <section id="explore-daily"><h2>Daily Cat</h2><div id="daily"></div></section>
@@ -110,6 +102,16 @@
 <div class="card"><h3 id="profile"></h3><p id="profileStats"></p><p class="hint">Companion titles: Beginner, Curious, Explorer, Expert, Master.</p></div>
 <div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. To write the cat’s message, only the three scores are sent to our server and an AI service (ArvanCloud). Your name, journal and progress stay in this browser only and don’t sync.</p></div>
 <div class="card"><h3>Your data</h3><p>This erases XP, achievements, game records and journal entries. Your name stays.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
+</div>
+<div class="view" id="about-page" data-title="About" data-group="about" tabindex="-1">
+<section id="about"><p class="eyebrow">About the project</p><h2>What Meowji can and can’t tell you</h2>
+<div class="facts">
+<div class="fact can"><h3>It can</h3><ul><li>Check whether a clip sounds like a cat</li><li>Guess which of three situations a meow resembles</li><li>Turn that guess into a friendly message</li></ul></div>
+<div class="fact cannot"><h3>It can’t</h3><ul><li>Read thoughts or translate cat language</li><li>Detect pain or illness</li><li>Recognize other situations, or be sure about these three</li></ul></div>
+<div class="fact"><h3>Your privacy</h3><ul><li>Audio is analyzed on your device and never uploaded</li><li>Only the three scores are sent to an AI service for the cat’s message</li><li>Your name and journal stay in this browser</li></ul></div>
+</div>
+<p class="vet"><strong>Results are experimental and don’t replace a veterinary assessment.</strong> If your cat seems unwell, contact a vet.</p>
+<p class="credit">The context model learned from the <a href="https://zenodo.org/records/4008297">CatMeows dataset</a> (CC BY-NC 4.0, non-commercial use): 440 recordings from 21 cats, small and uneven, with about half in the isolation class. Cat sounds are detected with Google’s YAMNet.</p></section>
 </div>
 </main>
 <footer><span class="brand">Meowji</span><a href="#about">About the project</a><a id="repo" hidden>GitHub repository</a></footer></div>

@@ -21,3 +21,12 @@
  .flow li{display:block;text-align:center;padding:28px 18px}
  .flow img{width:110px;height:110px;margin-bottom:8px}
 }
+/* How it works sits above the recorder, so keep it short on small screens. */
+#how{padding-block:8px}#studio{padding-top:12px}
+@media(max-width:639px){
+ .flow{grid-template-columns:1fr 1fr;gap:10px}
+ .flow li{display:block;text-align:center;padding:14px 10px}
+ .flow li::before{top:8px;right:8px;width:24px;height:24px;font-size:.8rem}
+ .flow img{width:56px;height:56px}
+ .flow h3{font-size:.95rem}.flow p{font-size:.8rem;line-height:1.45}
+}
