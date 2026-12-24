@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "node server/index.js",
     "start": "node server/index.js",
-    "test": "node --test tests/progress.test.mjs tests/explore.test.mjs tests/proxy.test.mjs tests/games.test.mjs tests/identity.test.mjs tests/cat.test.mjs && node tests/parity.mjs"
+    "test": "node --test tests/progress.test.mjs tests/explore.test.mjs tests/proxy.test.mjs tests/games.test.mjs tests/identity.test.mjs tests/cat.test.mjs tests/voice.test.mjs && node tests/parity.mjs"
   }
 }

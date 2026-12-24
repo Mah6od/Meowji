@@ -7,6 +7,8 @@
   name="meowji-api-base"
   content="https://meowji-api.mah6odzamanpour.workers.dev/api"
 >
+<!-- The message Worker's address, ending in /message. Empty: a built-in sentence is shown. Never put a key here. -->
+<meta name="meowji-voice-url" content="">
 <title>Meowji: every meow has a story</title>
 <meta name="description" content="Record a meow and explore its possible behavioral context, entirely in your browser.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -46,8 +48,8 @@
 <div id="status" class="status" role="status" hidden><img src="assets/images/work.png" alt=""><span></span></div>
 <article id="result" class="result" tabindex="-1" hidden>
 <img src="assets/images/think.png" alt="">
-<h3 id="label"></h3><div id="scores" class="scores"></div>
-<p class="hint">Bars show how strongly the model leans, not real-world probability. It can be confident and still wrong. This is not a translation.</p>
+<h3 id="label"></h3><p id="voice" class="voice" role="status" hidden></p><div id="scores" class="scores"></div>
+<p class="hint">Bars show how strongly the model leans, not real-world probability. It can be confident and still wrong. This is not a translation. The cat’s message is AI-written for fun from the three scores only; your audio is never sent.</p>
 <button id="again" class="btn soft">Analyze another recording</button></article>
 </section><section id="how"><h2>Three little steps</h2>
 <ol class="steps"><li><b>Record or upload</b>Capture your cat’s voice, or choose an audio file.</li>
@@ -97,7 +99,7 @@
 <header><h1>Profile & Settings</h1><p>Your progress and data.</p></header>
 <section><div class="card"><h3>Your name</h3><form id="nameForm" novalidate><label for="nameInput">What Meowji calls you</label><input id="nameInput" class="name-input" type="text" dir="auto" autocomplete="nickname" aria-describedby="nameStatus"><button class="btn">Save name</button></form><p id="nameStatus" class="hint" role="status"></p><p class="hint">Saved only in this browser. It isn’t an account or a password, and it doesn’t follow you to other devices. Clearing browser data removes it.</p></div>
 <div class="card"><h3 id="profile"></h3><p id="profileStats"></p><p class="hint">Companion titles: Beginner, Curious, Explorer, Expert, Master.</p></div>
-<div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. Your name, journal and progress stay in this browser only and don’t sync.</p></div>
+<div class="card"><h3>Privacy</h3><p>No account. Audio is analyzed in your browser and is not uploaded or saved. To write the cat’s message, only the three scores are sent to our server and an AI service (ArvanCloud). Your name, journal and progress stay in this browser only and don’t sync.</p></div>
 <div class="card"><h3>Your data</h3><p>This erases XP, achievements, game records and journal entries. Your name stays.</p><button id="resetProgress" class="btn soft">Reset my progress</button></div></section>
 </div>
 </main>

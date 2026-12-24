@@ -19,6 +19,8 @@ saved_model/
 .env
 .env.local
 .env.*.local
+.dev.vars
+.wrangler/
 
 # Python / Jupyter
 __pycache__/

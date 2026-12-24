@@ -4,10 +4,12 @@ import { validateFile, decode, MIN_SECONDS, TOO_SHORT } from '../ai/audioProcess
 import { predict, isDemo } from '../ai/predictor.js';
 import { detectCat, NO_CAT } from '../ai/catDetector.js';
 import { interpret } from '../translator.js';
+import { createCatVoice } from '../api/catVoice.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('wave'), pen = canvas.getContext('2d');
 const rewarded = new WeakSet();
+const speak = createCatVoice(document.querySelector('meta[name="meowji-voice-url"]')?.content);
 let audio, stop, ticker, frame, live, version = 0;
 
 function draw(samples) {
@@ -129,8 +131,14 @@ $('analyze').onclick = async () => {
       row.querySelector('.fill').style.width = `${score * 100}%`;
       return row;
     }));
+    // Demo samples aren't about the person's cat, so they get no message.
+    const voice = $('voice'), clip = audio;
+    voice.hidden = isDemo;
+    voice.textContent = isDemo ? '' : 'Meowji is thinking of what to say…';
     $('result').hidden = false;
     $('result').focus();
+    // Not awaited: the results are already on screen.
+    if (!isDemo) speak(clip, scores).then(message => { if (mine === version && clip === audio) voice.textContent = message; });
   } catch (e) {
     if (mine === version) $('error').textContent = e.message;
   } finally {
