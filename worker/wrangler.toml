@@ -1,0 +1,19 @@
+# A separate Worker from the cat-data proxy. The API key is a secret: never put it in this file.
+name = "meowji-voice"
+main = "message.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://mah6od.github.io"
+ARVAN_BASE_URL = "https://api.arvancloudai.ir/v1"
+ARVAN_MODEL = "Qwen3-30B-A3B"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[observability]
+enabled = true
