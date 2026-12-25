@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/games.css">
 <link rel="stylesheet" href="css/identity.css">
 <link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/trim.css">
 </head>
 <body>
 <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a><a href="#about" data-nav="about" class="secondary"><span aria-hidden="true">ℹ️</span>About</a></nav></aside>
@@ -49,9 +50,20 @@
 <div class="row"><button id="record" class="btn">Start recording</button>
 <label class="btn soft">Upload audio<input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></label></div>
 <p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. Clips need at least half a second. The model hears the most energetic 3 seconds. Audio never leaves your device.</p>
+<div id="playback" hidden>
+<div class="trim-head"><img src="assets/images/wave.png" alt=""><div><h2>Pick the meow</h2><p>Drag the handles to keep just your cat’s voice.</p></div></div>
+<div id="trim">
+<div class="trim-track"><div id="trimArea" class="trim-area">
+<canvas id="trimWave" width="960" height="224" aria-hidden="true"></canvas><div class="trim-window"></div><div id="trimHead" class="trim-play-head" hidden></div>
+<div id="trimStart" class="trim-handle" role="slider" tabindex="0" aria-label="Selection start" aria-valuemin="0"></div>
+<div id="trimEnd" class="trim-handle" role="slider" tabindex="0" aria-label="Selection end" aria-valuemin="0"></div>
+</div></div>
+<div class="trim-times"><span id="trimFrom"></span><span id="trimTo"></span></div>
+<p id="trimLength" class="trim-length"></p>
+<div class="row"><button id="trimPlay" class="btn soft">▶ Play</button><button id="trimReset" class="btn soft">Reset</button></div>
+</div>
+<div class="row"><button id="analyze" class="btn">Analyze selection</button><button id="reset" class="btn plain">Record or upload again</button></div></div>
 <p id="error" class="error" role="alert"></p>
-<div id="playback" hidden><audio id="player" controls></audio>
-<div class="row"><button id="analyze" class="btn">Analyze audio</button><button id="reset" class="btn soft">Discard and start over</button></div></div>
 </div>
 <div id="status" class="status" role="status" hidden><img src="assets/images/work.png" alt=""><span></span></div>
 <article id="result" class="result" tabindex="-1" hidden>

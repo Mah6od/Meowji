@@ -25,3 +25,6 @@ It is display text only, not authentication or account security. It exists only 
 Before classifying, YAMNet (TensorFlow.js, `models/yamnet/`) checks that the clip holds a cat sound. The score is the `Cat` class averaged over all frames; 0.5 or higher passes (`models/yamnet/detector.json`). This matches the Colab notebook. Otherwise the classifier does not run and no XP is given.
 
 It runs in a Web Worker on first use (about 16 MB of model files, plus TensorFlow.js 4.22.0 from jsDelivr). `?demo=1` skips it. The filter has only been tried on a few clips and can be wrong in both directions.
+
+## Trimming
+After recording or uploading, two handles choose the part to analyze (at least 0.5 s). Only that part reaches the cat check and the classifier; the full recording stays in memory until it is replaced, so Reset restores it. Handles also work with the arrow keys (Shift for 1 s), Home and End. XP is given once per recording, however it is trimmed.

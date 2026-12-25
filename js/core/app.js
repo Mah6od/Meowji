@@ -5,12 +5,19 @@ import { predict, isDemo } from '../ai/predictor.js';
 import { detectCat, NO_CAT } from '../ai/catDetector.js';
 import { interpret } from '../translator.js';
 import { createCatVoice } from '../api/catVoice.js';
+import { createTrimmer } from '../features/trimmer.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('wave'), pen = canvas.getContext('2d');
 const rewarded = new WeakSet();
 const speak = createCatVoice(document.querySelector('meta[name="meowji-voice-url"]')?.content);
-let audio, stop, ticker, frame, live, version = 0;
+let audio, spoken, stop, ticker, frame, live, version = 0;
+const studio = document.querySelector('.studio');
+// A new selection makes the previous result out of date.
+const trimmer = createTrimmer({
+  onChange: () => { $('result').hidden = true; $('error').textContent = ''; },
+  onError: text => { $('error').textContent = text; }
+});
 
 function draw(samples) {
   const step = samples.length / 100;
@@ -25,10 +32,9 @@ function draw(samples) {
 }
 function clear() {
   version++;
-  audio = null;
-  $('player').pause();
-  URL.revokeObjectURL($('player').src);
-  $('player').removeAttribute('src');
+  audio = spoken = null;
+  trimmer.clear();
+  studio.classList.remove('trimming');
   for (const id of ['playback', 'result', 'status']) $(id).hidden = true;
   $('error').textContent = $('file').value = '';
   $('timer').textContent = '0:00';
@@ -41,9 +47,9 @@ async function accept(blob) {
     if (mine !== version) return;
     if (buffer.duration < MIN_SECONDS) throw new Error(TOO_SHORT);
     audio = buffer;
-    $('player').src = URL.createObjectURL(blob);
+    trimmer.load(buffer);
+    studio.classList.add('trimming');
     $('playback').hidden = false;
-    draw(buffer.getChannelData(0));
   } catch (e) { $('error').textContent = e.message; }
 }
 function meter(stream) {
@@ -103,19 +109,22 @@ $('analyze').onclick = async () => {
   $('error').textContent = '';
   $('result').hidden = true;
   $('analyze').disabled = true;
+  trimmer.setBusy(true);
   status.hidden = false;
   status.classList.add('busy');
   const say = text => { if (mine === version) status.lastElementChild.textContent = text; };
   say('Analyzing…');
   try {
+    // Only the selection goes to the models; the full recording stays in `audio`.
+    const clip = trimmer.clip();
     if (!isDemo) {
-      const { is_cat } = await detectCat(audio, say);
+      const { is_cat } = await detectCat(clip, say);
       if (mine !== version) return;
       // Stop here: no classification, result or XP without a cat sound.
       if (!is_cat) { $('error').textContent = NO_CAT; return; }
       say('Analyzing…');
     }
-    const scores = await predict(audio);
+    const scores = await predict(clip);
     if (mine !== version) return;
     const { en } = interpret(scores[0][0]);
     $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
@@ -132,22 +141,24 @@ $('analyze').onclick = async () => {
       return row;
     }));
     // Demo samples aren't about the person's cat, so they get no message.
-    const voice = $('voice'), clip = audio;
+    const voice = $('voice');
+    spoken = clip;
     voice.hidden = isDemo;
     voice.textContent = isDemo ? '' : 'Meowji is thinking of what to say…';
     $('result').hidden = false;
     $('result').focus();
     // Not awaited: the results are already on screen.
-    if (!isDemo) speak(clip, scores).then(message => { if (mine === version && clip === audio) voice.textContent = message; });
+    if (!isDemo) speak(clip, scores).then(message => { if (mine === version && clip === spoken) voice.textContent = message; });
   } catch (e) {
     if (mine === version) $('error').textContent = e.message;
   } finally {
     status.hidden = true;
     $('analyze').disabled = false;
+    trimmer.setBusy(false);
   }
 };
 // Never keep the microphone or sound running on a screen the person can't see.
-addEventListener('viewchange', e => { if (e.detail !== 'analyzer') { stop?.(); $('player').pause(); } });
+addEventListener('viewchange', e => { if (e.detail !== 'analyzer') { stop?.(); trimmer.stop(); } });
 addEventListener('pagehide', () => stop?.());
 $('modeNote').hidden = !isDemo;
 if (location.hostname.endsWith('.github.io')) {

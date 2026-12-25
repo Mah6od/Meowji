@@ -1,0 +1,424 @@
+diff --git a/FRONTEND.md b/FRONTEND.md
+index d4452d6..f6d4b6a 100644
+--- a/FRONTEND.md
++++ b/FRONTEND.md
+@@ -25,3 +25,6 @@ It is display text only, not authentication or account security. It exists only
+ Before classifying, YAMNet (TensorFlow.js, `models/yamnet/`) checks that the clip holds a cat sound. The score is the `Cat` class averaged over all frames; 0.5 or higher passes (`models/yamnet/detector.json`). This matches the Colab notebook. Otherwise the classifier does not run and no XP is given.
+ 
+ It runs in a Web Worker on first use (about 16 MB of model files, plus TensorFlow.js 4.22.0 from jsDelivr). `?demo=1` skips it. The filter has only been tried on a few clips and can be wrong in both directions.
++
++## Trimming
++After recording or uploading, two handles choose the part to analyze (at least 0.5 s). Only that part reaches the cat check and the classifier; the full recording stays in memory until it is replaced, so Reset restores it. Handles also work with the arrow keys (Shift for 1 s), Home and End. XP is given once per recording, however it is trimmed.
+diff --git b/css/trim.css b/css/trim.css
+new file mode 100644
+index 0000000..3561790
+--- /dev/null
++++ b/css/trim.css
+@@ -0,0 +1,23 @@
++/* Preview and trim. Only this step is shown once there is a recording. */
++.studio.trimming>:not(#error,#playback){display:none}
++#playback{animation:rise .35s ease}
++.trim-head{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left}
++.trim-head img{width:72px;height:72px;object-fit:contain}
++.trim-head h2{margin:0;font-size:1.3rem}.trim-head p{margin:2px 0 0;font-size:.875rem}
++.trim-track{padding:14px 30px 0}
++.trim-area{position:relative;height:112px;--from:0%;--to:100%}
++.trim-area canvas{display:block;width:100%;height:100%;border-radius:0}
++.trim-window{position:absolute;top:0;bottom:0;left:var(--from);right:calc(100% - var(--to));border-block:4px solid var(--accent);background:#376a9d14;pointer-events:none}
++/* Each handle sits outside the selection, so the two can never cover each other. */
++.trim-handle{position:absolute;top:0;bottom:0;width:30px;display:grid;place-items:center;background:var(--accent);cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
++.trim-handle::after{content:"";width:4px;height:32px;border-radius:4px;background:#fff}
++#trimStart{left:var(--from);transform:translateX(-100%);border-radius:16px 0 0 16px}
++#trimEnd{left:var(--to);border-radius:0 16px 16px 0}
++.trim-handle:active{filter:brightness(1.15)}
++.trim-play-head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;border-radius:3px;background:#a12f45;pointer-events:none}
++.trim-times{display:flex;justify-content:space-between;font-weight:600;font-size:.875rem;font-variant-numeric:tabular-nums;padding:6px 4px}
++.trim-length{display:inline-block;margin:4px 0 14px;padding:6px 16px;border-radius:99px;background:var(--bg2);font-weight:800}
++.locked .trim-track{opacity:.55}.locked .trim-handle{cursor:default}
++#playback .row{margin-bottom:12px;gap:12px}
++.btn.plain{background:none;color:var(--accent)}
++@media(max-width:480px){#trim .row{flex-wrap:nowrap}#trim .row .btn{width:auto;flex:1;padding-inline:12px}}
+diff --git a/index.html b/index.html
+index 3ddf4f0..49f8caa 100644
+--- a/index.html
++++ b/index.html
+@@ -18,6 +18,7 @@
+ <link rel="stylesheet" href="css/games.css">
+ <link rel="stylesheet" href="css/identity.css">
+ <link rel="stylesheet" href="css/story.css">
++<link rel="stylesheet" href="css/trim.css">
+ </head>
+ <body>
+ <aside class="side"><a class="brand" href="#dashboard">Meowji</a><nav aria-label="Main"><a href="#dashboard" data-nav="dashboard" class=""><span aria-hidden="true">🏠</span>Home</a><a href="#analyzer" data-nav="analyzer" class=""><span aria-hidden="true">🎙️</span>Analyze</a><a href="#explore" data-nav="explore" class=""><span aria-hidden="true">🧭</span>Explore</a><a href="#games" data-nav="games" class=""><span aria-hidden="true">🎮</span>Games</a><a href="#journal" data-nav="journal" class=""><span aria-hidden="true">📔</span>Journal</a><a href="#achievements" data-nav="achievements" class="secondary"><span aria-hidden="true">🏆</span>Awards</a><a href="#settings" data-nav="settings" class="secondary"><span aria-hidden="true">⚙️</span>Settings</a><a href="#about" data-nav="about" class="secondary"><span aria-hidden="true">ℹ️</span>About</a></nav></aside>
+@@ -49,9 +50,20 @@
+ <div class="row"><button id="record" class="btn">Start recording</button>
+ <label class="btn soft">Upload audio<input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm"></label></div>
+ <p class="hint">WAV, MP3, M4A, OGG or WebM, up to 10 MB. Recording stops at 30 seconds. Clips need at least half a second. The model hears the most energetic 3 seconds. Audio never leaves your device.</p>
++<div id="playback" hidden>
++<div class="trim-head"><img src="assets/images/wave.png" alt=""><div><h2>Pick the meow</h2><p>Drag the handles to keep just your cat’s voice.</p></div></div>
++<div id="trim">
++<div class="trim-track"><div id="trimArea" class="trim-area">
++<canvas id="trimWave" width="960" height="224" aria-hidden="true"></canvas><div class="trim-window"></div><div id="trimHead" class="trim-play-head" hidden></div>
++<div id="trimStart" class="trim-handle" role="slider" tabindex="0" aria-label="Selection start" aria-valuemin="0"></div>
++<div id="trimEnd" class="trim-handle" role="slider" tabindex="0" aria-label="Selection end" aria-valuemin="0"></div>
++</div></div>
++<div class="trim-times"><span id="trimFrom"></span><span id="trimTo"></span></div>
++<p id="trimLength" class="trim-length"></p>
++<div class="row"><button id="trimPlay" class="btn soft">▶ Play</button><button id="trimReset" class="btn soft">Reset</button></div>
++</div>
++<div class="row"><button id="analyze" class="btn">Analyze selection</button><button id="reset" class="btn plain">Record or upload again</button></div></div>
+ <p id="error" class="error" role="alert"></p>
+-<div id="playback" hidden><audio id="player" controls></audio>
+-<div class="row"><button id="analyze" class="btn">Analyze audio</button><button id="reset" class="btn soft">Discard and start over</button></div></div>
+ </div>
+ <div id="status" class="status" role="status" hidden><img src="assets/images/work.png" alt=""><span></span></div>
+ <article id="result" class="result" tabindex="-1" hidden>
+diff --git b/js/ai/trim.js b/js/ai/trim.js
+new file mode 100644
+index 0000000..6e7250b
+--- /dev/null
++++ b/js/ai/trim.js
+@@ -0,0 +1,36 @@
++// Selection maths and sample-accurate cutting. No DOM, so it can be tested in Node.
++import { MIN_SECONDS } from './audioProcessor.js';
++
++// Moving one edge never moves the other: it stops MIN_SECONDS short of it.
++export function moveEdge({ start, end }, edge, time, duration) {
++  if (!Number.isFinite(time)) return { start, end };
++  return edge === 'start'
++    ? { start: Math.max(0, Math.min(time, end - MIN_SECONDS)), end }
++    : { start, end: Math.min(duration, Math.max(time, start + MIN_SECONDS)) };
++}
++// The whole recording is returned as is; otherwise a copy at the same rate and channel count.
++export function cut(buffer, { start, end }, create = options => new AudioBuffer(options)) {
++  const { sampleRate, numberOfChannels, length } = buffer;
++  const wanted = Math.round(end * sampleRate) - Math.round(start * sampleRate);
++  const size = Math.min(length, Math.max(wanted, Math.ceil(MIN_SECONDS * sampleRate)));
++  const from = Math.max(0, Math.min(Math.round(start * sampleRate), length - size));
++  if (from === 0 && size === length) return buffer;
++  const out = create({ numberOfChannels, length: size, sampleRate });
++  for (let c = 0; c < numberOfChannels; c++) out.getChannelData(c).set(buffer.getChannelData(c).subarray(from, from + size));
++  return out;
++}
++export function peaks(samples, count) {
++  const step = samples.length / count;
++  const out = Array.from({ length: count }, (_, i) => {
++    let peak = 0;
++    for (let j = Math.floor(i * step); j < (i + 1) * step && j < samples.length; j++) peak = Math.max(peak, Math.abs(samples[j]));
++    return peak;
++  });
++  // Scaled for display only, so quiet recordings are still visible.
++  const top = Math.max(...out, 0.05);
++  return out.map(p => p / top);
++}
++export function stamp(seconds) {
++  const tenths = Math.round(seconds * 10);
++  return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
++}
+diff --git a/js/core/app.js b/js/core/app.js
+index 1906d36..1d7ee53 100644
+--- a/js/core/app.js
++++ b/js/core/app.js
+@@ -5,12 +5,19 @@ import { predict, isDemo } from '../ai/predictor.js';
+ import { detectCat, NO_CAT } from '../ai/catDetector.js';
+ import { interpret } from '../translator.js';
+ import { createCatVoice } from '../api/catVoice.js';
++import { createTrimmer } from '../features/trimmer.js';
+ 
+ const $ = id => document.getElementById(id);
+ const canvas = $('wave'), pen = canvas.getContext('2d');
+ const rewarded = new WeakSet();
+ const speak = createCatVoice(document.querySelector('meta[name="meowji-voice-url"]')?.content);
+-let audio, stop, ticker, frame, live, version = 0;
++let audio, spoken, stop, ticker, frame, live, version = 0;
++const studio = document.querySelector('.studio');
++// A new selection makes the previous result out of date.
++const trimmer = createTrimmer({
++  onChange: () => { $('result').hidden = true; $('error').textContent = ''; },
++  onError: text => { $('error').textContent = text; }
++});
+ 
+ function draw(samples) {
+   const step = samples.length / 100;
+@@ -25,10 +32,9 @@ function draw(samples) {
+ }
+ function clear() {
+   version++;
+-  audio = null;
+-  $('player').pause();
+-  URL.revokeObjectURL($('player').src);
+-  $('player').removeAttribute('src');
++  audio = spoken = null;
++  trimmer.clear();
++  studio.classList.remove('trimming');
+   for (const id of ['playback', 'result', 'status']) $(id).hidden = true;
+   $('error').textContent = $('file').value = '';
+   $('timer').textContent = '0:00';
+@@ -41,9 +47,9 @@ async function accept(blob) {
+     if (mine !== version) return;
+     if (buffer.duration < MIN_SECONDS) throw new Error(TOO_SHORT);
+     audio = buffer;
+-    $('player').src = URL.createObjectURL(blob);
++    trimmer.load(buffer);
++    studio.classList.add('trimming');
+     $('playback').hidden = false;
+-    draw(buffer.getChannelData(0));
+   } catch (e) { $('error').textContent = e.message; }
+ }
+ function meter(stream) {
+@@ -103,19 +109,22 @@ $('analyze').onclick = async () => {
+   $('error').textContent = '';
+   $('result').hidden = true;
+   $('analyze').disabled = true;
++  trimmer.setBusy(true);
+   status.hidden = false;
+   status.classList.add('busy');
+   const say = text => { if (mine === version) status.lastElementChild.textContent = text; };
+   say('Analyzing…');
+   try {
++    // Only the selection goes to the models; the full recording stays in `audio`.
++    const clip = trimmer.clip();
+     if (!isDemo) {
+-      const { is_cat } = await detectCat(audio, say);
++      const { is_cat } = await detectCat(clip, say);
+       if (mine !== version) return;
+       // Stop here: no classification, result or XP without a cat sound.
+       if (!is_cat) { $('error').textContent = NO_CAT; return; }
+       say('Analyzing…');
+     }
+-    const scores = await predict(audio);
++    const scores = await predict(clip);
+     if (mine !== version) return;
+     const { en } = interpret(scores[0][0]);
+     $('label').textContent = (isDemo ? 'Demo sample: ' : '') + en;
+@@ -132,22 +141,24 @@ $('analyze').onclick = async () => {
+       return row;
+     }));
+     // Demo samples aren't about the person's cat, so they get no message.
+-    const voice = $('voice'), clip = audio;
++    const voice = $('voice');
++    spoken = clip;
+     voice.hidden = isDemo;
+     voice.textContent = isDemo ? '' : 'Meowji is thinking of what to say…';
+     $('result').hidden = false;
+     $('result').focus();
+     // Not awaited: the results are already on screen.
+-    if (!isDemo) speak(clip, scores).then(message => { if (mine === version && clip === audio) voice.textContent = message; });
++    if (!isDemo) speak(clip, scores).then(message => { if (mine === version && clip === spoken) voice.textContent = message; });
+   } catch (e) {
+     if (mine === version) $('error').textContent = e.message;
+   } finally {
+     status.hidden = true;
+     $('analyze').disabled = false;
++    trimmer.setBusy(false);
+   }
+ };
+ // Never keep the microphone or sound running on a screen the person can't see.
+-addEventListener('viewchange', e => { if (e.detail !== 'analyzer') { stop?.(); $('player').pause(); } });
++addEventListener('viewchange', e => { if (e.detail !== 'analyzer') { stop?.(); trimmer.stop(); } });
+ addEventListener('pagehide', () => stop?.());
+ $('modeNote').hidden = !isDemo;
+ if (location.hostname.endsWith('.github.io')) {
+diff --git b/js/features/trimmer.js b/js/features/trimmer.js
+new file mode 100644
+index 0000000..20cb7b4
+--- /dev/null
++++ b/js/features/trimmer.js
+@@ -0,0 +1,138 @@
++// Preview-and-trim step between recording and analysis. The original recording is never changed.
++import { moveEdge, cut, peaks, stamp } from '../ai/trim.js';
++
++const $ = id => document.getElementById(id);
++const BARS = 64;
++
++export function createTrimmer({ onChange, onError }) {
++  const canvas = $('trimWave'), pen = canvas.getContext('2d'), area = $('trimArea');
++  const handles = { start: $('trimStart'), end: $('trimEnd') };
++  let buffer, shape, selection, context, source, frame, busy = false, cached;
++
++  const isFull = () => selection.start === 0 && selection.end === buffer.duration;
++
++  function render() {
++    const { duration } = buffer, { start, end } = selection;
++    const from = start / duration, to = end / duration;
++    pen.clearRect(0, 0, canvas.width, canvas.height);
++    shape.forEach((peak, i) => {
++      const middle = (i + 0.5) / BARS;
++      pen.fillStyle = middle >= from && middle <= to ? '#376a9d' : '#b9d8f5';
++      const height = Math.max(4, peak * (canvas.height - 24));
++      pen.fillRect(i * canvas.width / BARS + 1, (canvas.height - height) / 2, canvas.width / BARS - 3, height);
++    });
++    area.style.setProperty('--from', `${from * 100}%`);
++    area.style.setProperty('--to', `${to * 100}%`);
++    for (const [edge, handle] of Object.entries(handles)) {
++      handle.setAttribute('aria-valuemax', duration.toFixed(1));
++      handle.setAttribute('aria-valuenow', selection[edge].toFixed(1));
++      handle.setAttribute('aria-valuetext', stamp(selection[edge]));
++    }
++    $('trimFrom').textContent = stamp(start);
++    $('trimTo').textContent = stamp(end);
++    $('trimLength').textContent = `${(end - start).toFixed(1)} s selected of ${duration.toFixed(1)} s`;
++    $('trimReset').disabled = busy || isFull();
++  }
++  function stop() {
++    cancelAnimationFrame(frame);
++    if (source) {
++      source.onended = null;
++      source.stop();
++      source.disconnect();
++      source = null;
++    }
++    $('trimHead').hidden = true;
++    $('trimPlay').textContent = '▶ Play';
++  }
++  // Web Audio stops on the exact sample, so nothing outside the selection is ever heard.
++  async function play() {
++    try {
++      context ??= new AudioContext();
++      await context.resume();
++      const node = context.createBufferSource(), { start, end } = selection, began = context.currentTime;
++      node.buffer = buffer;
++      node.connect(context.destination);
++      node.onended = stop;
++      node.start(0, start, end - start);
++      source = node;
++      $('trimPlay').textContent = '■ Stop';
++      $('trimHead').hidden = false;
++      (function follow() {
++        const at = Math.min(end, start + context.currentTime - began);
++        $('trimHead').style.left = `${at / buffer.duration * 100}%`;
++        frame = requestAnimationFrame(follow);
++      })();
++    } catch {
++      stop();
++      onError('This browser couldn’t play the preview. You can still analyze the clip.');
++    }
++  }
++  function move(edge, time) {
++    if (busy || !buffer) return;
++    const next = moveEdge(selection, edge, time, buffer.duration);
++    if (next.start === selection.start && next.end === selection.end) return;
++    stop();
++    selection = next;
++    render();
++    onChange();
++  }
++  for (const [edge, handle] of Object.entries(handles)) {
++    let drag = null;
++    handle.onpointerdown = event => {
++      if (busy || drag || event.button > 0) return;
++      event.preventDefault();
++      handle.focus({ preventScroll: true });
++      handle.setPointerCapture(event.pointerId);
++      // Remember where the finger is relative to the edge, so the edge doesn't jump.
++      drag = { id: event.pointerId, x: event.clientX, time: selection[edge] };
++    };
++    handle.onpointermove = event => {
++      if (event.pointerId !== drag?.id) return;
++      move(edge, drag.time + (event.clientX - drag.x) / area.clientWidth * buffer.duration);
++    };
++    handle.onpointerup = handle.onpointercancel = handle.onlostpointercapture = () => { drag = null; };
++    handle.onkeydown = event => {
++      const step = event.shiftKey ? 1 : 0.1;
++      const to = { ArrowLeft: selection?.[edge] - step, ArrowDown: selection?.[edge] - step,
++        ArrowRight: selection?.[edge] + step, ArrowUp: selection?.[edge] + step, Home: 0, End: buffer?.duration }[event.key];
++      if (to === undefined) return;
++      event.preventDefault();
++      move(edge, to);
++    };
++  }
++  $('trimPlay').onclick = () => source ? stop() : play();
++  $('trimReset').onclick = () => {
++    stop();
++    selection = { start: 0, end: buffer.duration };
++    cached = null;
++    render();
++    onChange();
++  };
++
++  return {
++    stop,
++    load(recording) {
++      stop();
++      buffer = recording;
++      shape = peaks(buffer.getChannelData(0), BARS);
++      selection = { start: 0, end: buffer.duration };
++      cached = null;
++      render();
++    },
++    clear() { stop(); buffer = cached = null; },
++    // The same selection gives the same object, so its cat message isn't requested twice.
++    clip() {
++      const key = `${selection.start}:${selection.end}`;
++      if (cached?.key !== key) cached = { key, clip: cut(buffer, selection) };
++      return cached.clip;
++    },
++    setBusy(value) {
++      busy = value;
++      if (value) stop();
++      $('trim').classList.toggle('locked', value);
++      for (const handle of Object.values(handles)) handle.setAttribute('aria-disabled', value);
++      $('trimPlay').disabled = value;
++      $('trimReset').disabled = value || !buffer || isFull();
++    }
++  };
++}
+diff --git a/package.json b/package.json
+index 18e318f..648d0b2 100644
+--- a/package.json
++++ b/package.json
+@@ -7,6 +7,6 @@
+   "scripts": {
+     "dev": "node server/index.js",
+     "start": "node server/index.js",
+-    "test": "node --test tests/progress.test.mjs tests/explore.test.mjs tests/proxy.test.mjs tests/games.test.mjs tests/identity.test.mjs tests/cat.test.mjs tests/voice.test.mjs && node tests/parity.mjs"
++    "test": "node --test tests/progress.test.mjs tests/explore.test.mjs tests/proxy.test.mjs tests/games.test.mjs tests/identity.test.mjs tests/cat.test.mjs tests/voice.test.mjs tests/trim.test.mjs && node tests/parity.mjs"
+   }
+ }
+diff --git b/tests/trim.test.mjs b/tests/trim.test.mjs
+new file mode 100644
+index 0000000..3430b7d
+--- /dev/null
++++ b/tests/trim.test.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { moveEdge, cut, peaks, stamp } from '../js/ai/trim.js';
++
++const create = ({ numberOfChannels, length, sampleRate }) => {
++  const data = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
++  return { numberOfChannels, length, sampleRate, duration: length / sampleRate, getChannelData: c => data[c] };
++};
++const ramp = (length = 80, channels = 2) => {
++  const b = create({ numberOfChannels: channels, length, sampleRate: 10 });
++  for (let c = 0; c < channels; c++) b.getChannelData(c).forEach((_, i, d) => { d[i] = i + c * 1000; });
++  return b;
++};
++
++test('one edge moves alone and keeps half a second selected', () => {
++  const s = { start: 2, end: 6 };
++  assert.deepEqual(moveEdge(s, 'start', 9, 8), { start: 5.5, end: 6 });
++  assert.deepEqual(moveEdge(s, 'start', -3, 8), { start: 0, end: 6 });
++  assert.deepEqual(moveEdge(s, 'end', 0, 8), { start: 2, end: 2.5 });
++  assert.deepEqual(moveEdge(s, 'end', 99, 8), { start: 2, end: 8 });
++  assert.deepEqual(moveEdge(s, 'end', NaN, 8), s);
++});
++test('cut copies exact samples of every channel and leaves the original', () => {
++  const b = ramp(), out = cut(b, { start: 2, end: 3 }, create);
++  assert.deepEqual([...out.getChannelData(0)], [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]);
++  assert.equal(out.getChannelData(1)[0], 1020);
++  assert.equal(b.length, 80);
++  assert.equal(b.getChannelData(0)[0], 0);
++});
++test('the full selection is the original buffer; tiny ones are padded to the minimum', () => {
++  const b = ramp();
++  assert.equal(cut(b, { start: 0, end: 8 }, create), b);
++  assert.equal(cut(b, { start: 7.9, end: 8 }, create).length, 5);
++  assert.equal(cut(b, { start: 7.9, end: 8 }, create).getChannelData(0)[4], 79);
++});
++test('waveform peaks and timestamps', () => {
++  assert.deepEqual(peaks(Float32Array.of(0, -0.5, 0.25, 0), 2), [1, 0.5]);
++  assert.deepEqual(peaks(new Float32Array(4), 2), [0, 0]);
++  assert.equal(stamp(65.04), '1:05.0');
++  assert.equal(stamp(59.96), '1:00.0');
++});
